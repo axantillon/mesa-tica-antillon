@@ -1,0 +1,18 @@
+flowchart LR
+    Customer["Guest customer: Maya / Helen"]
+    Staff["Authorized employee: Luis"]
+    Setup["Restaurant setup: menu, hours and staff access"]
+    Physical["Cooking, handoff and payment outside the app"]
+    subgraph Product["Mesa Tica pickup ordering"]
+        Ordering["A · Customer ordering<br/>Browse, edit cart and place order<br/>A1–A5"]
+        Operations["B · Restaurant operations<br/>Queue, order details and status changes<br/>B1–B3"]
+        Tracking["C · Customer tracking<br/>Private link, status and pickup guidance<br/>C1–C3"]
+    end
+    Customer --> Ordering
+    Customer --> Tracking
+    Staff --> Operations
+    Setup --> Product
+    Ordering -->|"Accepted order"| Operations
+    Operations -->|"Current status"| Tracking
+    Staff -.-> Physical
+    Customer -.->|"Collect and pay"| Physical

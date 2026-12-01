@@ -1,0 +1,59 @@
+%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant UI as CustomerView
+    participant Cart as Cart
+    participant C as OrderController
+    participant S as CheckoutService
+    participant O as OrderStore
+    Customer->>UI: Return to an attempt with missing confirmation
+    UI->>UI: recoverPending()
+    alt No saved attempt
+    UI-->>Customer: No recovery promised, saved tracking link still works
+    else Pending attempt found
+    UI-->>Customer: Outcome uncertain, recover this attempt before a new order
+    Customer->>UI: Check order
+    UI->>C: recover(context, attempt)
+    C->>S: recover(context, attempt)
+    S->>O: readAttemptOutcome(context, attempt)
+    alt Acceptance found
+    O-->>S: Original order, including after closing
+    S->>S: buildConfirmation(order)
+    S-->>C: Original accepted result
+    C-->>UI: Confirmation for A5
+    UI-->>Customer: Original order found
+    else Definitive rejection already recorded
+    O-->>S: Closed attempt and original correction
+    S-->>C: Definitive rejection and correction
+    C-->>UI: Correction, not an uncertain outcome
+    UI->>UI: clearPending()
+    UI->>Cart: applyCorrection(correction)
+    UI-->>Customer: Keep cart, explain correction, deliberate corrected submit starts a new attempt
+    else Acceptance not established
+    O-->>S: No accepted record, outcome remains uncertain
+    S-->>C: Unresolved
+    C-->>UI: Keep pending attempt and reviewed selection
+    UI-->>Customer: Offer safe retry of the same attempt
+    Customer->>UI: Retry safely
+    UI->>C: submit(context, attempt, selection)
+    C->>S: accept(context, attempt, selection)
+    Note over S,O: Follow the complete A3 acceptance path using the original selection. No different order is created for this attempt.
+    alt Accepted
+    S-->>C: Same accepted order
+    C-->>UI: Confirmation for A5
+    UI-->>Customer: Order confirmed
+    else Definitive rejection
+    S-->>C: Correction and closed attempt
+    C-->>UI: Correction
+    UI->>UI: clearPending()
+    UI->>Cart: applyCorrection(correction)
+    UI-->>Customer: Keep cart and explain the correction
+    else Still unresolved or response unavailable
+    UI-->>Customer: Remain uncertain and retain the pending attempt
+    end
+    else Check unavailable
+    UI-->>Customer: Remain uncertain and offer recovery again
+    end
+    end
+    Note over UI,O: Recovery reveals no other customer's order. A corrected deliberate submission starts a new attempt only after rejection is known.

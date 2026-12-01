@@ -1,0 +1,64 @@
+%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant UI as CustomerView
+    participant Cart as Cart
+    participant C as OrderController
+    participant S as CheckoutService
+    participant O as OrderStore
+    participant M as MenuStore
+    participant R as RestaurantStore
+    participant P as OpeningPolicy
+    Customer->>UI: Place reviewed pickup order
+    UI->>UI: reviewAndSubmit()
+    alt New submission
+    UI->>UI: beginAttempt()
+    UI->>UI: savePending()
+    else Attempt pending
+    UI->>UI: recoverPending()
+    end
+    Note over UI: Save this attempt and its reviewed selection for same-browser recovery. Do not submit a different selection under it.
+    UI->>C: submit(context, attempt, selection)
+    C->>S: accept(context, attempt, selection)
+    S->>O: findAccepted(context, attempt)
+    alt Attempt already accepted
+    O-->>S: Original order and its recorded selection
+    Note over S,O: Return the same order even after closing. A different selection is not ordered.
+    else Acceptance not yet established
+    S->>M: readCurrentMenu()
+    S->>R: readRestaurant()
+    S->>P: isOpen(restaurant, now)
+    opt Restaurant closed
+    S->>P: nextOpening(restaurant, now)
+    end
+    S->>S: validateSelection(selection, menu)
+    alt Closed or correction needed
+    S->>O: resolveRejectedAttempt(context, attempt)
+    O-->>S: Prior acceptance, closed attempt with correction, or unresolved
+    Note over S,O: Resolve any competing acceptance before reporting rejection. A closed attempt cannot later be accepted.
+    else Selection valid
+    S->>O: acceptOnce(context, attempt, selection, proposal)
+    opt New order accepted
+    O->>O: issuePrivateLink()
+    end
+    O-->>S: New or prior acceptance, rejection, or unresolved
+    Note over S,O: Recheck acceptance conditions and record at most one order with immutable contents. Issue the private link only for a new order. The implementation chooses how to make this decision indivisible.
+    end
+    end
+    opt Result is accepted
+    S->>S: buildConfirmation(order)
+    end
+    S-->>C: Actual result
+    alt Known acceptance
+    C-->>UI: Confirmation
+    UI-->>Customer: Show accepted order under A5 and explain if a different selection was not ordered
+    else Known rejection
+    C-->>UI: Correction or closing information
+    UI->>UI: clearPending()
+    UI->>Cart: applyCorrection(correction)
+    UI-->>Customer: Keep cart and explain correction, next opening or contact
+    else Unresolved or response unavailable
+    UI-->>Customer: Outcome uncertain, recover this attempt under A4
+    end
+    Note over UI,Cart: Keep unavailable items identified and preserve unrelated choices. A corrected deliberate submission starts a new attempt.

@@ -1,0 +1,45 @@
+flowchart TB
+    subgraph Browser["Browser frontend"]
+        Customer["A · CustomerView<br/>Menu, cart and confirmation"]
+        Staff["B · StaffView<br/>Sign-in, queue and detail"]
+        Tracking["C · TrackingView<br/>Private progress and guidance"]
+        Updates["UpdateCoordinator<br/>Current data, last success and recovery"]
+        Staff --> Updates
+        Tracking --> Updates
+    end
+    subgraph Backend["Web backend runtime"]
+        Delivery["Page and asset delivery"]
+        AControllers["A · MenuController / OrderController"]
+        BControllers["B · AuthController / StaffOrderController"]
+        CController["C · TrackingController"]
+        Access["AccessService<br/>Staff identity and authorization"]
+        AServices["A · MenuService / CheckoutService"]
+        BService["B · OrderService"]
+        CService["C · TrackingService"]
+        Policies["OpeningPolicy / OrderLifecycle<br/>Business decisions"]
+        Stores["Data layer · MenuStore / RestaurantStore<br/>OrderStore / IdentityStore"]
+        AControllers --> AServices
+        BControllers --> Access
+        BControllers --> BService
+        CController --> CService
+        AServices --> Policies
+        BService --> Policies
+        AServices --> Stores
+        BService --> Stores
+        CService --> Stores
+        Access --> Stores
+    end
+    Durable[("Durable data<br/>Restaurant and menu, accepted orders and lines,<br/>submissions, status history and staff access")]
+    Setup["SetupRunner<br/>Repeatable setup and staff provisioning"]
+    Browser -->|"Pages and assets"| Delivery
+    Customer -->|"Browse, submit and recover"| AControllers
+    Staff -->|"Sign in, inspect and change status"| BControllers
+    Tracking -->|"Open private link"| CController
+    Updates -->|"Current authorized queue or detail"| BControllers
+    Updates -->|"Current private snapshot"| CController
+    Stores --> Durable
+    Setup --> Stores
+    Boundary["Request boundaries<br/>Validate representation and values, preserve access checks,<br/>distinguish client errors from service failure"]
+    Boundary -.-> AControllers
+    Boundary -.-> BControllers
+    Boundary -.-> CController

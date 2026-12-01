@@ -1,0 +1,72 @@
+%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
+sequenceDiagram
+    autonumber
+    actor Employee
+    participant UI as StaffView
+    participant C as StaffOrderController
+    participant Access as AccessService
+    participant S as OrderService
+    participant L as OrderLifecycle
+    participant O as OrderStore
+    Employee->>UI: Choose permitted next action
+    Note over UI: Use the revision the employee saw when choosing the action. Refresh must not silently change it during confirmation.
+    break Detail is stale
+    UI-->>Employee: Refresh before acting, keep any typed reason
+    end
+    opt Cancellation chosen
+    UI-->>Employee: Request customer-visible reason and final confirmation
+    Employee->>UI: Enter reason and confirm or dismiss
+    end
+    alt Cancellation dismissed
+    UI-->>Employee: No change, retain reason in current view
+    else Action submitted
+    UI->>UI: requestChange(target, reason)
+    UI->>C: changeStatus(context, number, revision, target, reason)
+    C->>Access: requireStaff(context)
+    alt Access denied
+    Access-->>C: Denial
+    C-->>UI: No change, sign-in or access guidance
+    UI-->>Employee: Hide protected detail and retain same-order cancellation draft
+    Note over Employee,UI: Reauthenticate through B1, then fetch current detail through B2. Restore the draft only for this order and require a new deliberate action. Never resend automatically.
+    else Authorized
+    Access-->>C: Employee
+    C->>S: changeStatus(number, revision, target, reason, employee)
+    S->>O: readOrder(number)
+    alt Order unavailable
+    O-->>S: Not found
+    S-->>C: Unavailable order
+    else Order found
+    O-->>S: Current detail and revision
+    alt Already stale
+    S-->>C: Conflict and current detail
+    else Current revision
+    S->>L: validateChange(status, target, reason)
+    alt Invalid action or reason
+    L-->>S: Correction
+    S-->>C: Rejected, no change
+    else Action valid
+    L-->>S: Proposed transition permitted
+    S->>O: changeIfCurrent(number, revision, target, reason, employee)
+    Note over S,O: Check revision and transition at the decision boundary. Save status and employee/time history together. Only one change from the same revision can succeed.
+    alt Stale revision
+    O-->>S: Conflict and current detail
+    S-->>C: No change, explain conflict
+    else Accepted
+    O-->>S: Updated detail and history
+    S-->>C: Accepted change
+    end
+    end
+    end
+    end
+    C-->>UI: Actual outcome
+    opt Conflict
+    UI->>UI: showConflict(currentOrder)
+    end
+    UI-->>Employee: Result or correction, review before another action
+    end
+    end
+    opt Write outcome uncertain
+    UI->>C: getDetail(context, number)
+    C-->>UI: Current state and history, or unavailable
+    UI-->>Employee: Review before a new deliberate action, no automatic retry
+    end
