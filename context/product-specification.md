@@ -88,7 +88,7 @@ Each successful private read supplies the accepted contents/total, order number,
 | Preparing | Kitchen is preparing the meal; not ready for pickup. |
 | Ready | Ready for pickup; show order number, collection instructions, pickup location and payment-at-collection statement. |
 | Collected | Order has been handed over; no further pickup action. |
-| Cancelled | Order will not be prepared/collected; show the exact staff-provided reason and restaurant contact information. |
+| Cancelled | The restaurant recorded a cancellation. Show the exact staff-provided reason and labeled demo contact. No further pickup or payment action is due. |
 
 Do not expose staff identities or internal account details through tracking. Keep existing private links usable after an order becomes Collected or Cancelled. Private tracking links contain at least 128 bits of random entropy.
 
