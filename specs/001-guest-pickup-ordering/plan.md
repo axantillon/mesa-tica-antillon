@@ -1,6 +1,7 @@
 # Implementation plan — Guest pickup ordering
 
-**First draft for review · 2026-12-03 · branch `plan/guest-pickup-ordering`**  
+**Reviewed for task generation · 2026-12-03 · branch `plan/guest-pickup-ordering`**
+
 Baseline: [reviewed A1–A5 specification](spec.md) and [constitution v1.0.1](../../.specify/memory/constitution.md).
 
 ## An ordinary lunch order
