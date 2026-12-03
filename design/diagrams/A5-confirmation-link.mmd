@@ -6,12 +6,16 @@ sequenceDiagram
     participant Cart as Cart
     participant Tracking as TrackingView
     Note over Customer,UI: Begins only with a known acceptance result from A3 or A4. No new order is submitted here.
-    UI->>UI: showConfirmation(confirmation)
+    UI->>UI: Show original order number, accepted items and total
     alt Status Received
     UI-->>Customer: Order received, accepted number, items/total, status and pay-at-collection guidance
-    else Recovered order has progressed
-    UI-->>Customer: Same number and items/total, current status and its next step, pay-at-collection guidance unless collected, not reset to Received
-    else Recovered order was cancelled
+    else Status Preparing
+    UI-->>Customer: Kitchen is preparing the meal, wait to collect and pay at collection
+    else Status Ready
+    UI-->>Customer: Show pickup location and order number, pay at collection
+    else Status Collected
+    UI-->>Customer: Handoff complete, no invitation to collect or pay
+    else Status Cancelled
     UI-->>Customer: Same number and items/total, this order was cancelled, view progress for the reason and contact under C3, no invitation to collect or pay
     end
     UI->>UI: retainConfirmation(confirmation)

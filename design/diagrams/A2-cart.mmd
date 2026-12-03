@@ -5,6 +5,9 @@ sequenceDiagram
     participant UI as CustomerView
     participant Cart as Cart
     Customer->>UI: Review or edit cart
+    break Checkout pending
+    UI-->>Customer: Show read-only submitted basket, Check order and Retry safely under A4
+    end
     alt Valid positive whole-number quantity
     UI->>Cart: changeQuantity(item, quantity)
     else Invalid quantity

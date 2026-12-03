@@ -1,35 +1,26 @@
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
 sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as CustomerView
-    participant C as MenuController
-    participant S as MenuService
-    participant M as MenuStore
-    participant R as RestaurantStore
-    participant P as OpeningPolicy
-    Customer->>UI: Open menu
-    UI->>C: getMenu(context)
-    C->>S: getMenu(now)
-    S->>M: readCurrentMenu()
-    M-->>S: Dish names, descriptions, prices and availability
-    S->>R: readRestaurant()
-    R-->>S: Hours, timezone and pickup information
-    S->>P: isOpen(restaurant, now) and nextOpening(restaurant, now)
-    P-->>S: Opening state and next opening if any
-    S-->>C: Menu presentation
-    C-->>UI: Menu and opening information
-    UI-->>Customer: Browse grouped dishes and prices
-    alt Dish available
-    Customer->>UI: Add dish
-    UI->>UI: Increase cart quantity
-    else Dish unavailable
-    UI-->>Customer: Explain unavailable, no addition
+    actor Operator
+    actor Guest
+    participant Menu as Restaurant menu
+    participant Checkout
+    opt Availability changes during the shift
+        Operator->>Menu: Set an existing dish to sold out or available using the operator command
+        Menu-->>Operator: Confirm dish and resulting availability
     end
-    opt Restaurant closed
-    alt Next opening known
-    UI-->>Customer: Cart editable, disabled button shows next local opening
-    else No upcoming opening
-    UI-->>Customer: Cart editable, ordering closed, show contact
+    Guest->>Menu: Open or refresh menu
+    Menu-->>Guest: Dishes, prices, current availability and local opening state
+    alt Open
+        Guest->>Checkout: Submit the reviewed basket
+        Checkout->>Menu: Check current availability, prices and hours at acceptance
+        alt Dish sold out since review
+            Checkout-->>Guest: Identify the affected dish, retain cart, create no order
+        else Reviewed selection still valid
+            Checkout-->>Guest: Accept under A3
+        end
+    else Closed with next opening
+        Menu-->>Guest: Show next local opening and disable new checkout
+    else Empty weekly schedule
+        Menu-->>Guest: Show closed and labeled demo contact, omit reopening time
     end
-    end
+    Note over Guest,Menu: Sold-out dishes remain visible with Add unavailable. While closed an ordinary cart stays editable. A pending submission follows A4.
+    Note over Menu,Checkout: Availability changes affect future acceptance. An existing ticket keeps its accepted items, price and status.

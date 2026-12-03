@@ -1,6 +1,6 @@
 # Diagram gallery
 
-This page renders the canonical Mermaid sources for review. The `.mmd` files remain authoritative; refresh this gallery when their sources change. For the complete class model, use the [four readable class views](class-views.md) and [full source](diagrams/06-detailed-design.mmd). Descriptions and logical-design contracts are in the [design guide](README.md).
+Start with the [product concepts](#02-product-concepts) and [order lifecycle](#03-order-lifecycle). Each diagram below links to its Mermaid source. The [design guide](README.md) explains the guarantees behind the interactions. For individual components in the reference design, see the [class views](class-views.md) or the [complete class model](diagrams/06-detailed-design.mmd).
 
 ## 01-context
 
@@ -10,7 +10,7 @@ This page renders the canonical Mermaid sources for review. The `.mmd` files rem
 flowchart LR
     Customer["Guest customer: Maya / Helen"]
     Staff["Authorized employee: Luis"]
-    Setup["Restaurant setup: menu, hours and staff access"]
+    Setup["Restaurant operator: setup and dish availability"]
     Physical["Cooking, handoff and payment outside the app"]
     subgraph Product["Mesa Tica pickup ordering"]
         Ordering["A · Customer ordering<br/>Browse, edit cart and place order<br/>A1–A5"]
@@ -20,7 +20,8 @@ flowchart LR
     Customer --> Ordering
     Customer --> Tracking
     Staff --> Operations
-    Setup --> Product
+    Setup -->|"Configure restaurant and staff"| Product
+    Setup -->|"Mark dish sold out or available"| Ordering
     Ordering -->|"Accepted order"| Operations
     Operations -->|"Current status"| Tracking
     Staff -.-> Physical
@@ -57,6 +58,10 @@ classDiagram
         quantity
         reviewedPrice
     }
+    class CheckoutAttempt {
+        reviewedSelection
+        outcome
+    }
     class Order {
         uniqueNumber
         submissionTime
@@ -85,11 +90,12 @@ classDiagram
     Restaurant "1" --> "0..*" MenuItem : offers
     Cart "1" --> "0..*" CartItem : contains
     CartItem --> MenuItem : selects
-    Cart --> Order : accepted submission creates
+    Cart --> CheckoutAttempt : submits reviewed selection
+    CheckoutAttempt "1" --> "0..1" Order : yields on acceptance
     Order "1" --> "1..*" OrderedItem : preserves
     Order "1" --> "0..*" StatusChange : records staff changes
     Employee "1" --> "0..*" StatusChange : performs
-    note for Order "Conceptual product information. Detailed software responsibilities are<br/>defined in the logical design, with concrete representation chosen during<br/>implementation."
+    note for CheckoutAttempt "While the outcome is uncertain, the reviewed basket is read-only.<br/>Retry the same attempt. A known rejection restores cart editing."
     note for OrderedItem "Accepted names and prices remain unchanged when the menu changes."
 ```
 
@@ -129,12 +135,17 @@ flowchart TB
     Review["Customer reviews selected dishes, quantities and total"] --> Check["Check valid items/quantities, current prices/availability and opening hours"]
     Check -->|"Correction needed"| Correct["Explain correction, keep cart, create no order"]
     Check -->|"Valid new submission"| Accept["Accept exactly one Received order; preserve contents/total; provide number and private link"]
-    Retry["Repeat the same submission after missing confirmation"] --> Recover["Recover same accepted result, including after closing; never create a duplicate"]
+    Missing["Confirmation missing"] --> CheckAttempt{"Check the original attempt"}
+    CheckAttempt -->|"Accepted"| Found["Show the original order and its current status, even after closing"]
+    CheckAttempt -->|"Definitively rejected"| Rejected["Show the recorded correction and restore cart editing"]
+    CheckAttempt -->|"Pending, absent, or check unavailable"| Pending["Show the pending basket read-only and keep recovery available"]
+    Pending -->|"Customer retries safely"| Retry["Submit the same attempt under A3 rules"]
+    Retry -->|"Response lost"| CheckAttempt
+    Retry -->|"Acceptance known"| Found
+    Retry -->|"Rejection known"| Rejected
     Conflict["Two staff actions based on the same observed order state"] --> One["Accept one; reject the stale action; show current state and require deliberate review"]
     Link["Private tracking link"] --> Associated["Show only associated order; no order-number search or public directory"]
     Lost["Updates unavailable"] --> Stale["Keep last known information/time and show warning; clear only after successful refresh"]
-    note1["Mechanisms for retries, access control, updates, persistence and conflict handling are implementation choices."]
-    note1 -.-> Accept
 ```
 
 ## 05-logical-architecture
@@ -151,7 +162,7 @@ flowchart TB
         Staff --> Updates
         Tracking --> Updates
     end
-    subgraph Backend["Web backend runtime"]
+    subgraph Backend["One Railway application service"]
         Delivery["Page and asset delivery"]
         AControllers["A · MenuController / OrderController"]
         BControllers["B · AuthController / StaffOrderController"]
@@ -162,6 +173,8 @@ flowchart TB
         CService["C · TrackingService"]
         Policies["OpeningPolicy / OrderLifecycle<br/>Business decisions"]
         Stores["Data layer · MenuStore / RestaurantStore<br/>OrderStore / IdentityStore"]
+        Setup["SetupRunner<br/>Repeatable setup and staff provisioning"]
+        Boundary["Request boundaries<br/>Validate representation and values, preserve access checks,<br/>distinguish client errors from service failure"]
         AControllers --> AServices
         BControllers --> Access
         BControllers --> BService
@@ -173,8 +186,7 @@ flowchart TB
         CService --> Stores
         Access --> Stores
     end
-    Durable[("Durable data<br/>Restaurant and menu, accepted orders and lines,<br/>submissions, status history and staff access")]
-    Setup["SetupRunner<br/>Repeatable setup and staff provisioning"]
+    Durable[("One attached persistent volume<br/>Restaurant and menu, accepted orders and lines,<br/>submissions, status history and staff access")]
     Browser -->|"Pages and assets"| Delivery
     Customer -->|"Browse, submit and recover"| AControllers
     Staff -->|"Sign in, inspect and change status"| BControllers
@@ -183,7 +195,6 @@ flowchart TB
     Updates -->|"Current private snapshot"| CController
     Stores --> Durable
     Setup --> Stores
-    Boundary["Request boundaries<br/>Validate representation and values, preserve access checks,<br/>distinguish client errors from service failure"]
     Boundary -.-> AControllers
     Boundary -.-> BControllers
     Boundary -.-> CController
@@ -194,41 +205,32 @@ flowchart TB
 [Source](diagrams/A1-menu.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
 sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as CustomerView
-    participant C as MenuController
-    participant S as MenuService
-    participant M as MenuStore
-    participant R as RestaurantStore
-    participant P as OpeningPolicy
-    Customer->>UI: Open menu
-    UI->>C: getMenu(context)
-    C->>S: getMenu(now)
-    S->>M: readCurrentMenu()
-    M-->>S: Dish names, descriptions, prices and availability
-    S->>R: readRestaurant()
-    R-->>S: Hours, timezone and pickup information
-    S->>P: isOpen(restaurant, now) and nextOpening(restaurant, now)
-    P-->>S: Opening state and next opening if any
-    S-->>C: Menu presentation
-    C-->>UI: Menu and opening information
-    UI-->>Customer: Browse grouped dishes and prices
-    alt Dish available
-    Customer->>UI: Add dish
-    UI->>UI: Increase cart quantity
-    else Dish unavailable
-    UI-->>Customer: Explain unavailable, no addition
+    actor Operator
+    actor Guest
+    participant Menu as Restaurant menu
+    participant Checkout
+    opt Availability changes during the shift
+        Operator->>Menu: Set an existing dish to sold out or available using the operator command
+        Menu-->>Operator: Confirm dish and resulting availability
     end
-    opt Restaurant closed
-    alt Next opening known
-    UI-->>Customer: Cart editable, disabled button shows next local opening
-    else No upcoming opening
-    UI-->>Customer: Cart editable, ordering closed, show contact
+    Guest->>Menu: Open or refresh menu
+    Menu-->>Guest: Dishes, prices, current availability and local opening state
+    alt Open
+        Guest->>Checkout: Submit the reviewed basket
+        Checkout->>Menu: Check current availability, prices and hours at acceptance
+        alt Dish sold out since review
+            Checkout-->>Guest: Identify the affected dish, retain cart, create no order
+        else Reviewed selection still valid
+            Checkout-->>Guest: Accept under A3
+        end
+    else Closed with next opening
+        Menu-->>Guest: Show next local opening and disable new checkout
+    else Empty weekly schedule
+        Menu-->>Guest: Show closed and labeled demo contact, omit reopening time
     end
-    end
+    Note over Guest,Menu: Sold-out dishes remain visible with Add unavailable. While closed an ordinary cart stays editable. A pending submission follows A4.
+    Note over Menu,Checkout: Availability changes affect future acceptance. An existing ticket keeps its accepted items, price and status.
 ```
 
 ## A2-cart
@@ -243,6 +245,9 @@ sequenceDiagram
     participant UI as CustomerView
     participant Cart as Cart
     Customer->>UI: Review or edit cart
+    break Checkout pending
+    UI-->>Customer: Show read-only submitted basket, Check order and Retry safely under A4
+    end
     alt Valid positive whole-number quantity
     UI->>Cart: changeQuantity(item, quantity)
     else Invalid quantity
@@ -279,12 +284,11 @@ sequenceDiagram
     participant P as OpeningPolicy
     Customer->>UI: Place reviewed pickup order
     UI->>UI: reviewAndSubmit()
-    alt New submission
+    break Attempt already pending
+    UI-->>Customer: Show the read-only submitted basket and A4 recovery actions
+    end
     UI->>UI: beginAttempt()
     UI->>UI: savePending()
-    else Attempt pending
-    UI->>UI: recoverPending()
-    end
     Note over UI: Save this attempt and its reviewed selection for same-browser recovery. Do not submit a different selection under it.
     UI->>C: submit(context, attempt, selection)
     C->>S: accept(context, attempt, selection)
@@ -350,7 +354,9 @@ sequenceDiagram
     alt No saved attempt
     UI-->>Customer: No recovery promised, saved tracking link still works
     else Pending attempt found
-    UI-->>Customer: Outcome uncertain, recover this attempt before a new order
+    UI-->>Customer: Show read-only submitted lines, quantities and reviewed total
+    Note over Customer,Cart: Browsing remains available. Adds, edits, removals and a second checkout stay unavailable until resolution, including after reload or closing.
+    Note over Customer,UI: Check order only reads the outcome. Retry safely may also be chosen directly and uses the same attempt and selection.
     Customer->>UI: Check order
     UI->>C: recover(context, attempt)
     C->>S: recover(context, attempt)
@@ -367,7 +373,7 @@ sequenceDiagram
     C-->>UI: Correction, not an uncertain outcome
     UI->>UI: clearPending()
     UI->>Cart: applyCorrection(correction)
-    UI-->>Customer: Keep cart, explain correction, deliberate corrected submit starts a new attempt
+    UI-->>Customer: Restore cart editing, explain correction, deliberate submit starts a new attempt
     else Acceptance not established
     O-->>S: No accepted record, outcome remains uncertain
     S-->>C: Unresolved
@@ -386,7 +392,7 @@ sequenceDiagram
     C-->>UI: Correction
     UI->>UI: clearPending()
     UI->>Cart: applyCorrection(correction)
-    UI-->>Customer: Keep cart and explain the correction
+    UI-->>Customer: Restore cart editing and explain the correction
     else Still unresolved or response unavailable
     UI-->>Customer: Remain uncertain and retain the pending attempt
     end
@@ -410,12 +416,16 @@ sequenceDiagram
     participant Cart as Cart
     participant Tracking as TrackingView
     Note over Customer,UI: Begins only with a known acceptance result from A3 or A4. No new order is submitted here.
-    UI->>UI: showConfirmation(confirmation)
+    UI->>UI: Show original order number, accepted items and total
     alt Status Received
     UI-->>Customer: Order received, accepted number, items/total, status and pay-at-collection guidance
-    else Recovered order has progressed
-    UI-->>Customer: Same number and items/total, current status and its next step, pay-at-collection guidance unless collected, not reset to Received
-    else Recovered order was cancelled
+    else Status Preparing
+    UI-->>Customer: Kitchen is preparing the meal, wait to collect and pay at collection
+    else Status Ready
+    UI-->>Customer: Show pickup location and order number, pay at collection
+    else Status Collected
+    UI-->>Customer: Handoff complete, no invitation to collect or pay
+    else Status Cancelled
     UI-->>Customer: Same number and items/total, this order was cancelled, view progress for the reason and contact under C3, no invitation to collect or pay
     end
     UI->>UI: retainConfirmation(confirmation)
@@ -558,7 +568,8 @@ sequenceDiagram
     participant S as OrderService
     participant O as OrderStore
     participant L as OrderLifecycle
-    Employee->>UI: Open order
+    Employee->>UI: Open a ticket from the queue
+    Note over Employee,UI: At pickup, match the number shown by the customer.
     UI->>U: observe(target, view)
     loop Automatic refresh while detail open
     U->>U: refresh(target)
@@ -604,6 +615,9 @@ sequenceDiagram
     end
     end
     Note over UI,O: Never reconstruct accepted names/prices from today's menu. Detail updates use the same authorized refresh path and retain draft input. observedRevision advances to the revision of each newer detail shown, unless an action is in progress under B3. A response older than the detail shown is ignored.
+    opt Ready ticket at handoff
+    Employee->>UI: Verify accepted items against pickup number, then mark Collected under B3 after handoff
+    end
     Employee->>UI: Return to queue
     UI->>U: stop(target)
     UI-->>Employee: Previous selected filter
@@ -693,36 +707,25 @@ sequenceDiagram
 [Source](diagrams/C1-private-summary.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
 sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as TrackingView
-    participant C as TrackingController
-    participant S as TrackingService
-    participant O as OrderStore
-    Customer->>UI: Open saved private link
-    UI->>C: getSummary(privateLink)
-    alt Connection and service available
-    C->>S: getSnapshot(privateLink)
-    S->>O: findByPrivateLink(privateLink)
-    alt Valid link
-    O-->>S: Associated accepted order
-    S-->>C: Public summary, excluding employee identities/access details
-    C-->>UI: Safe order snapshot
-    UI->>UI: showSummary(snapshot)
-    UI-->>Customer: Recognizable number, submission time, accepted items/total and status
-    else Missing or invalid link
-    O-->>S: No accessible order
-    S-->>C: Generic unavailable result, no order data
-    C-->>UI: Link guidance, no numeric lookup
-    UI->>UI: showUnavailable()
-    UI-->>Customer: We couldn't open this tracking link, check the full saved link, no order details
+    actor Holder as Customer with saved link
+    participant Page as Tracking page
+    participant App as Mesa Tica service
+    participant Orders as Accepted orders
+    Holder->>Page: Open private link
+    Page->>App: Read public summary using the link
+    App->>Orders: Find the order associated with this link
+    alt Valid link and associated order
+        Orders-->>App: Accepted number, time, lines, total, status and cancellation reason if applicable
+        App-->>Page: One public snapshot with guidance for that status (C3)
+        Page-->>Holder: Order details, current progress and next step
+    else Link missing or invalid
+        App-->>Page: Unavailable link, no order details
+        Page-->>Holder: Check the full saved link
+    else Read fails or times out
+        Page-->>Holder: Updates unavailable (C2)
     end
-    else No response before timeout, or connection or service failure
-    UI-->>Customer: Updates are unavailable, no fabricated status or last-checked time, not reported as an invalid link
-    end
-    Note over Customer,O: Possession grants read access to this order only, not staff operations. No customer login or app installation.
+    Note over Page,App: The link grants read access to one order. An order number alone grants none. Staff identities and actions are private.
 ```
 
 ## C2-tracking-refresh
@@ -730,49 +733,20 @@ sequenceDiagram
 [Source](diagrams/C2-tracking-refresh.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
-sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as TrackingView
-    participant U as UpdateCoordinator
-    participant C as TrackingController
-    participant S as TrackingService
-    participant O as OrderStore
-    Customer->>UI: Leave private tracking page open
-    UI->>U: observe(target, view)
-    loop Automatic refresh while page open
-    U->>U: refresh(target)
-    alt Connection and service available
-    U->>C: getSummary(privateLink)
-    C->>S: getSnapshot(privateLink)
-    S->>O: findByPrivateLink(privateLink)
-    O-->>S: Associated current order or unavailable
-    S-->>C: Safe snapshot with its status-specific guidance, or unavailable
-    alt Successful current snapshot
-    C-->>U: Current information
-    U-->>UI: Render current status, update successful time, clear warning
-    UI->>UI: showSummary(snapshot)
-    UI->>UI: showInstructions(snapshot)
-    UI-->>Customer: Current status, its next step and last successful check
-    else Invalid link
-    C-->>U: Link unavailable without order data
-    U-->>UI: Show unavailable-link state, no invented status
-    UI->>UI: showUnavailable()
-    UI-->>Customer: We couldn't open this tracking link, check the full saved link, no order details
-    end
-    else No response before timeout, or connection or service failure
-    U-->>UI: Keep last information/time and mark stale
-    UI-->>Customer: Status may be outdated, no fabricated first-load result
-    opt Connectivity returns
-    UI->>U: recover(target)
-    U->>U: refresh(target)
-    U-->>UI: Clear warning only after successful current information
-    UI-->>Customer: Current status, its next step and last successful check, warning cleared
-    end
-    end
-    end
-    Note over UI,U: Choose the update transport and verify freshness end to end without erasing active input.
+flowchart TD
+    Read["Open or refresh using the same private read as C1"] --> Result{"Read outcome"}
+    Result -->|"Current snapshot"| Current["Display status and matching guidance together and record the successful check time"]
+    Result -->|"Older response arrived late"| Ignore["Keep the newer display, its check time and freshness state"]
+    Result -->|"Invalid link"| Invalid["Show unavailable link and clear order details"]
+    Result -->|"Timeout or service failure"| Prior{"Previously displayed snapshot?"}
+    Prior -->|"Yes"| Stale["Keep last status, guidance and time together with a visible stale warning, including at Ready"]
+    Prior -->|"No"| Empty["Show updates unavailable with no status, pickup instruction or check time"]
+    Stale -->|"Next automatic check"| Read
+    Empty -->|"Next automatic check"| Read
+    Current -->|"While page stays open"| Read
+    Ignore -->|"Next automatic check"| Read
+    note1["A current read clears a stale warning. Reconnecting alone leaves it in place."]
+    note1 -.- Current
 ```
 
 ## C3-instructions
@@ -780,48 +754,15 @@ sequenceDiagram
 [Source](diagrams/C3-instructions.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
-sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as TrackingView
-    participant C as TrackingController
-    participant S as TrackingService
-    participant O as OrderStore
-    participant R as RestaurantStore
-    Customer->>UI: View order progress
-    UI->>C: getSummary(privateLink)
-    alt Connection and service available
-    C->>S: getSnapshot(privateLink)
-    S->>O: findByPrivateLink(privateLink)
-    alt Link unavailable
-    O-->>S: No accessible order
-    S-->>C: Generic unavailable result
-    C-->>UI: No order information
-    UI->>UI: showUnavailable()
-    UI-->>Customer: We couldn't open this tracking link, check the full saved link, no order details
-    else Valid associated order
-    O-->>S: Accepted order/status and cancellation reason if any
-    S->>R: readRestaurant()
-    R-->>S: Pickup instructions, location and contact
-    S->>S: collectionGuidance(order, restaurant)
-    alt Received or Preparing
-    S-->>C: Not ready for pickup
-    else Ready
-    S-->>C: Number, pickup instructions, pickup location and payment-at-collection
-    else Cancelled
-    S-->>C: Customer-visible reason and labeled contact
-    else Collected
-    S-->>C: Collected, no further pickup action
-    end
-    C-->>UI: Safe summary and matching guidance
-    UI->>UI: showInstructions(snapshot)
-    UI-->>Customer: Status-specific next step
-    end
-    else No response before timeout, or connection or service failure
-    UI-->>Customer: Updates are unavailable, no fabricated status, pickup guidance or last-checked time
-    end
-    Note over UI,S: Existing stale warning remains until a successful current read. No preparation ETA or extra notification requirement.
+flowchart LR
+    Snapshot["Public snapshot from C1"] --> State{"Status in this snapshot"}
+    State -->|"Received"| Received["Restaurant received the order. Wait for Ready."]
+    State -->|"Preparing"| Preparing["Kitchen is preparing the order. Wait for Ready."]
+    State -->|"Ready"| Ready["Collect at the pickup counter, show the order number and pay at collection."]
+    State -->|"Collected"| Collected["Handoff complete. No further pickup or payment instruction."]
+    State -->|"Cancelled"| Cancelled["Show the exact cancellation reason and labeled demo contact. No pickup or payment instruction."]
+    note1["C2 keeps this guidance paired with its status and marks cached guidance stale when updates fail."]
+    note1 -.- Snapshot
 ```
 
 ## S1-setup
@@ -850,4 +791,28 @@ sequenceDiagram
     Run-->>Operator: Local run, sign-in and configurable hosting/storage instructions
     Note over Operator,Run: Choose address, port, durable storage and HTTPS session settings without source edits. Local run needs no hosted account. Verify restart with configured storage, a listener check is not live deployment.
     Note over Operator,I: Initial setup creates no customer orders. Repeated setup preserves orders and history. Use isolated test data to exercise open, closed and changed-menu cases. Normal ordering always applies configured hours.
+```
+
+## S2-service-recovery
+
+[Source](diagrams/S2-service-recovery.mmd)
+
+```mermaid
+flowchart TD
+    Report["Ordering appears unavailable"] --> Hours{"Within posted ordering hours?"}
+    Hours -->|"No"| Closed["New orders are closed as scheduled. Staff may finish accepted orders."]
+    Hours -->|"Yes"| Check["Follow the documented ordering check"]
+    Check -->|"Outage confirmed"| Restart["Restore service using the same durable storage"]
+    Check -->|"Result inconclusive"| Uncertain["Keep availability unconfirmed and repeat the check"]
+    Uncertain --> Check
+    Check -->|"Ordering works"| Available["Ordering is available"]
+    Restart -->|"Expected storage missing or empty"| Missing["Keep ordering unavailable and identify the storage problem"]
+    Missing -->|"Original data reattached"| Restart
+    Restart -->|"Expected storage present"| Ticket["Reconcile an existing active ticket, its accepted total and staff history"]
+    Ticket --> Fulfill["Verify staff can advance the ticket and its original private link shows the change"]
+    Fulfill --> Checkout["Verify a distinct checkout reaches the staff queue exactly once"]
+    Checkout -->|"Verified"| Resumed["Confirm the shift can resume"]
+    Ticket -->|"Ticket or history missing"| Hold["Identify the failed check and keep recovery unconfirmed"]
+    Fulfill -->|"Progress unverified"| Hold
+    Checkout -->|"New order unverified"| Hold
 ```

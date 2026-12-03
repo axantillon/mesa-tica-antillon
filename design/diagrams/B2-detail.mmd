@@ -9,7 +9,8 @@ sequenceDiagram
     participant S as OrderService
     participant O as OrderStore
     participant L as OrderLifecycle
-    Employee->>UI: Open order
+    Employee->>UI: Open a ticket from the queue
+    Note over Employee,UI: At pickup, match the number shown by the customer.
     UI->>U: observe(target, view)
     loop Automatic refresh while detail open
     U->>U: refresh(target)
@@ -55,6 +56,9 @@ sequenceDiagram
     end
     end
     Note over UI,O: Never reconstruct accepted names/prices from today's menu. Detail updates use the same authorized refresh path and retain draft input. observedRevision advances to the revision of each newer detail shown, unless an action is in progress under B3. A response older than the detail shown is ignored.
+    opt Ready ticket at handoff
+    Employee->>UI: Verify accepted items against pickup number, then mark Collected under B3 after handoff
+    end
     Employee->>UI: Return to queue
     UI->>U: stop(target)
     UI-->>Employee: Previous selected filter
