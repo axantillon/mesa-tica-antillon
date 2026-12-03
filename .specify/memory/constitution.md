@@ -9,23 +9,25 @@ know whether ordering and fulfillment can continue.
 ### I. Honor accepted work
 
 When Mesa Tica confirms an order or a staff action, it MUST preserve what the person
-reviewed and what the restaurant accepted. If the terms or order state have changed
-in a way that affects the decision, show the change and ask the person to decide again.
+reviewed and what the restaurant accepted. Each accepted checkout attempt MUST produce
+exactly one kitchen ticket, including when retries arrive together. If the terms or
+order state change in a way that affects the decision, show the change and ask the
+person to decide again.
 Later changes may advance the ticket while preserving its accepted contents and the
 record of who changed it and when.
-
 
 ### II. Recover from the recorded outcome
 
 When a response is lost, Mesa Tica MUST tell the person what remains uncertain and give
 them a safe way to check what happened. Checking leaves the order untouched. A checkout
-retry uses the original attempt. Before an employee acts again, show the current ticket
-and its history so they can decide whether another change is needed.
+retry uses the original attempt. When two employees submit valid competing changes
+based on the same ticket revision, exactly one takes effect. Reject the stale change
+and explain the conflict. After a conflict or a lost response, show the current ticket
+and its history before another deliberate action.
 
 If current information is unavailable, identify any previous result as last known and
 show when it was checked. Keep that warning until a current read succeeds. A delayed
 response must never turn an older status into a fresh instruction.
-
 
 ### III. Limit access to the task
 
@@ -52,23 +54,14 @@ explain how to correct a problem, and preserve focus and useful input during liv
 
 ## Evidence for feature review
 
-For each affected journey, specify who acts, what they know when they act, and which
-visible or durable result distinguishes success from failure. Resolve ambiguity when
-two interpretations could change a charge at collection, a ticket, access or someone's
-next action. Check the relevant interruption, access or competing-action case when it
-could change that result. Report what was exercised and what still needs evidence.
+For each consequential feature decision, identify who is affected, what they need to
+understand or do, and what observable outcome would show the feature supports them.
+Check a failure or competing action when it could change that outcome. Record what
+was observed, under what conditions, and what remains unverified.
 
-The product specification defines feature behavior,
-the experience guide explains what people need to understand, and the acceptance criteria
-supply the scenarios. The product concepts and lifecycle diagrams clarify identity and
-permitted transitions. Implementations may vary in storage format, update mechanism and
-interface layout within the deployment constraints in the [product specification](../../context/product-specification.md#restaurant-configuration-and-startup-responsibilities).
-
-Distinguish required behavior from proposed benchmarks. For example, one ticket per
-accepted attempt is required every time. Lunch-rush volumes are workload assumptions,
-and five minutes for a controlled restart is a planning target. Report measured timings
-with their conditions. Claims about hosted operation or human usability require evidence
-from that environment or those users.
+Label assumptions and proposed targets explicitly. A claim about user understanding
+requires observing people interpret or use the interface. A claim about hosted behavior
+requires exercising the feature in the hosted environment.
 
 ## Governance
 
@@ -80,4 +73,4 @@ preserved. Record project approval, the amendment date and the new version. Use 
 version for incompatible changes or removals, a minor version for new or materially
 expanded guidance, and a patch for clarifications that preserve the obligation.
 
-**Version** 1.0.0-draft.6 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+**Version** 1.0.0-draft.7 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
