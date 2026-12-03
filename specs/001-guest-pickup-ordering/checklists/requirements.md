@@ -31,6 +31,6 @@
 
 ## Notes
 
-The closing-time review compared all three recorded outcomes against both recovery actions in Story 3. Checking is read-only. A safe retry of a known acceptance returns the original ticket even after closing. A recorded rejection restores editing with its original correction. An inconclusive result preserves the pending basket. The apparent tension with closed checkout is resolved in the specification's source reconciliation.
+Story 2.1 follows the same meal and total from review through receipt. Story 3 distinguishes a read that finds no decision, a retry that settles the original attempt, and a retry whose answer is unavailable. Its two-browser and restart scenarios identify which guest sees each result, whether editing resumes, and how many tickets exist.
 
-The accessibility review checked for an observable guest decision and a reachable next action on each branch, including waiting and checking again. Participant observations, rendered accessibility checks and performance measurements remain for product verification.
+SC-03 asks keyboard and screen-reader users to explain the recovery choices before acting. The usability sample and menu-load target retain their proposed conditions. This checklist records review of the written requirements. Participant observations, rendered accessibility checks, restart verification and performance measurements remain open.
