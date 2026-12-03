@@ -12,18 +12,20 @@ When Mesa Tica confirms an order or a staff action, it MUST preserve what the pe
 reviewed and what the restaurant accepted. Each accepted checkout attempt MUST produce
 exactly one kitchen ticket, including when retries arrive together. If the terms or
 order state change in a way that affects the decision, show the change and ask the
-person to decide again.
-Later changes may advance the ticket while preserving its accepted contents and the
-record of who changed it and when.
+person to decide again. Later changes may advance the ticket while preserving its
+accepted contents and the record of who changed it and when.
 
 ### II. Recover from the recorded outcome
 
 When a response is lost, Mesa Tica MUST tell the person what remains uncertain and give
 them a safe way to check what happened. Checking leaves the order untouched. A checkout
-retry uses the original attempt. When two employees submit valid competing changes
-based on the same ticket revision, exactly one takes effect. Reject the stale change
-and explain the conflict. After a conflict or a lost response, show the current ticket
-and its history before another deliberate action.
+retry uses the original attempt.
+
+When two employees submit valid competing changes based on the same ticket revision,
+exactly one takes effect. Reject the stale change and explain the conflict. If an
+employee loses the response to a change, never resend that change automatically.
+After a conflict or a lost response, the employee must see the current ticket and
+its history before choosing another action.
 
 If current information is unavailable, identify any previous result as last known and
 show when it was checked. Keep that warning until a current read succeeds. A delayed
@@ -65,12 +67,17 @@ requires exercising the feature in the hosted environment.
 
 ## Governance
 
-This draft takes effect upon project approval. Once adopted, feature specifications,
-plans and change reviews must identify the applicable principles and the evidence by
-which reviewers can assess them. To amend a principle, document the shift consequence,
-affected workflows and acceptance criteria, and how existing accepted work will be
-preserved. Record project approval, the amendment date and the new version. Use a major
-version for incompatible changes or removals, a minor version for new or materially
-expanded guidance, and a patch for clarifications that preserve the obligation.
+The project maintainer adopts this constitution by recording the version and
+ratification date. For each feature, the specification states the observable outcome
+required by the applicable principles. The plan’s Constitution Check explains how the
+design preserves that outcome. The change review points to the evidence and identifies
+any checks still open.
 
-**Version** 1.0.0-draft.7 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+When a feature conflicts with a principle, revise the feature or propose an amendment.
+An amendment explains who would experience a different outcome and why, identifies
+the affected workflows and acceptance checks, and accounts for orders already accepted
+when relevant. The maintainer records approval, the amendment date and the new version.
+Use a major version for incompatible changes or removals, a minor version for new or
+materially expanded guidance, and a patch for clarifications that preserve the obligation.
+
+**Version** 1.0.0-draft.8 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
