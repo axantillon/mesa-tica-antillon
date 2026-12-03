@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0-draft.2 → 1.0.0-draft.3.
-Revised principle II: distinguish an uncertain outcome from a confirmed one and
-give the person a safe next action. Detailed recovery flows remain in A4, B3 and C2.
+Version change: 1.0.0-draft.3 → 1.0.0-draft.4.
+Revised principle III: clarify what the pickup number identifies and what access
+the private tracking link grants.
 Deferred: record RATIFICATION_DATE upon adoption.
 -->
 
@@ -42,17 +42,16 @@ a late Ready response must never tell the customer to pick up the meal again.
 
 ### III. Limit access to the task
 
-Guests MUST be able to order without an account or personal contact details. A pickup
-number identifies a meal at the counter. Online tracking requires its unguessable private
-link and grants read access only to that order's customer information. Explain who can
-use a saved link. Only authenticated, provisioned employees may inspect the staff queue
-and history or change fulfillment. Changing menu availability requires operator access.
-Enforce these boundaries on every protected read and change, including direct requests.
+Mesa Tica MUST collect only the information needed for the task and check permission
+on every protected read or change. A guest can order without an account or contact
+details. The staff queue, employee history and fulfillment actions require a valid
+session for a provisioned employee. Changing dish availability requires operator access.
 
-**Review example.** Open a saved link in a signed-out browser. Its holder can follow one
-order through collection. A number alone reveals no order, the link exposes no employee
-identity, and a staff change attempted with that link leaves the ticket untouched. An
-expired staff session must require sign-in before showing protected detail again.
+**Review example.** A guest shows a pickup number so staff can find the meal at the
+counter. Entering that number online reveals no order. A customer can track the meal
+using its unguessable private link. Explain that anyone holding the link can read that
+one order’s customer-facing details. The link grants no access to employee identities
+or actions that change the ticket.
 
 ### IV. Make the next action understandable
 
@@ -115,4 +114,4 @@ preserved. Record project approval, the amendment date and the new version. Use 
 version for incompatible changes or removals, a minor version for new or materially
 expanded guidance, and a patch for clarifications that preserve the obligation.
 
-**Version** 1.0.0-draft.3 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+**Version** 1.0.0-draft.4 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
