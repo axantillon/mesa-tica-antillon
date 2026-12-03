@@ -26,6 +26,4 @@
 | C2 | As a customer, I want current status to update automatically so I can follow progress without calling. | Last successful check, clear warning on failed updates and current information on successful recovery. |
 | C3 | As a customer, I want clear readiness or cancellation instructions so I can decide whether to collect the meal. | Ready shows pickup instructions/number; Cancelled shows reason/contact; other states do not incorrectly invite collection. |
 
-The specification defines the business rules and alternate outcomes for these stories. Acceptance criteria define how to check them.
-
 A3, A4 and A5 share one acceptance contract: recovery and confirmation never create an additional order. A5 covers retaining the link from confirmation; C1 covers opening that saved link and reading the associated order.

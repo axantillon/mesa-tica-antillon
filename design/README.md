@@ -1,6 +1,6 @@
 # Product and logical software design
 
-These diagrams illustrate Mesa Tica’s product rules, including how ordering, fulfillment, and tracking handle failures. They serve as inputs to feature specifications and plans.
+The [product specification](../context/product-specification.md) defines the behavior, the [restaurant and menu](../context/restaurant-and-menu.md) supplies the values, and the [acceptance criteria](../context/acceptance.md) give observable checks. The diagrams show one design that supports those guarantees. Feature plans may assign the responsibilities to different components.
 
 ## Reading the diagrams
 
@@ -32,7 +32,7 @@ Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class 
 
 ## Responsibilities in the design
 
-The component and operation names below describe the models. For example, Money represents an amount, Revision identifies the state an employee observed, and the shared stores represent persistence responsibilities. A feature plan may assign these responsibilities to different components.
+The component and operation names below describe the models. For example, Money represents an amount, Revision identifies the state an employee observed, and the shared stores represent persistence responsibilities.
 
 Request boundaries validate representation and values before business actions. Malformed JSON, unsupported body type and unknown filters are client errors as specified in `context/product-specification.md`, not empty success or internal server failure. Existing controllers/page handlers own this responsibility; no extra wrapper layer is required. Request rejection does not mutate orders or bypass staff access checks.
 
@@ -47,7 +47,3 @@ CheckoutService owns acceptance orchestration and useful corrections; OrderStore
 OrderService owns status-change orchestration and OrderLifecycle defines legal changes. The final changeIfCurrent contract, which may be realized by a store operation plus service checks inside the same indivisible transaction, checks the observed revision and transition again at the change boundary and records the status plus employee/time history together. The view fixes the observed revision when the employee chooses an action; background refresh cannot silently replace it. Earlier reads are not a substitute for the final guarantee. Missing orders, stale changes, invalid actions and successful writes are distinct outcomes.
 
 UpdateCoordinator describes current-information delivery, last-success state and recovery. It does not require a particular timer, protocol or library. Staff and tracking use the same logical behavior but different access paths. Reachability/access failure is never a successful refresh, and the coordinator does not automatically repeat staff writes.
-
-## Consistency and precedence
-
-The [product specification](../context/product-specification.md) governs behavior, the [restaurant and menu](../context/restaurant-and-menu.md) supplies concrete values, and the [acceptance criteria](../context/acceptance.md) describe observable outcomes. Use the diagrams to understand those guarantees. In the feature plan, explain how the selected design preserves them. If an intended behavior changes, revise the requirement and its acceptance criteria together.

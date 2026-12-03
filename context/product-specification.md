@@ -6,8 +6,6 @@ Mesa Tica is a fictional single-restaurant pickup-ordering product. Customers ch
 
 Maya is comfortable ordering on her phone during a short lunch break. Luis coordinates kitchen work and needs clear, low-effort staff controls. Helen needs a readable saved-link experience with unmistakable collection guidance. `audience.md` describes these illustrative profiles and scenarios; `user-stories.md` defines customer ordering A1-A5, staff management B1-B3 and tracking C1-C3.
 
-This specification defines product behavior. Restaurant content is in `restaurant-and-menu.md`, screen behavior and wording in `experience.md`, and completion criteria in `acceptance.md`. The models in the [design guide](../design/README.md) illustrate how the workflows support these requirements.
-
 ## Scope
 
 One restaurant, immediate pickup orders, payment at collection, English interface, CRC prices. Prices include taxes and there are no extra checkout fees. Ordering is available to guests without signup. Staff access is restricted to provisioned authorized employees; both sample staff members have identical operational permissions.
@@ -112,6 +110,6 @@ Keep request errors, business corrections, access denial, stale-action conflict 
 
 ## End-to-end operation
 
-A guest can place an order, staff can advance it through collection, and the guest can follow its progress. Concurrent retries of one accepted checkout resolve to the same order. These guarantees apply across component structures. The [acceptance criteria](acceptance.md) cover the complete workflow and its failure cases.
+A guest can place an order, staff can advance it through collection, and the guest can follow its progress. Concurrent retries of one accepted checkout resolve to the same order. The [acceptance criteria](acceptance.md) cover the complete workflow and its failure cases.
 
 Local setup runs without a hosted account, external-service credentials, or purchased assets. Setup and deployment instructions document the actual configuration, including any steps that require a hosting account.
