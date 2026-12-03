@@ -1,50 +1,58 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Mesa Tica Constitution
+
+During a pickup shift, guests, employees and operators depend on the same record of
+what the restaurant has accepted. These principles guide the decisions each person
+can make from that record.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Honor accepted work
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+When Mesa Tica accepts an action, people must be able to rely on the terms they
+reviewed and the result it recorded. Repeating the same request must have no
+additional effect. Later changes must preserve the original agreement and its history.
+If the terms of a pending decision change, the person must see the change and decide again.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Recover from the recorded outcome
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+People must be able to distinguish a confirmed outcome, an uncertain outcome and
+information that was current only at an earlier time. Checking what happened must
+leave the record untouched. An action based on an outdated state must never overwrite
+someone else’s work. Explain the conflict and show the current state before asking
+the person to act again.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Limit access to the task
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Collect only the information a task requires. For every protected read or change,
+check that the person has permission for that action on that record. A pickup number
+identifies a meal at the counter and grants no online access. Anyone holding the
+private tracking link can read only that order’s customer-facing details.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Make the next action understandable
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+People with the same role and information must be able to determine independently
+what happened and what to do next, including when to wait. Across supported
+interfaces, people must be able to reach the same conclusion and carry out the same
+action, including when using a keyboard or screen reader.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Evidence for feature review
+
+For each consequential decision, identify who relies on it and what outcome they
+should observe, including when something goes wrong. Distinguish assumptions and
+targets from observations. Record the conditions and what remains unverified.
+Claims about understanding require observing people. Claims about hosted behavior
+require observation in that environment.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+State the required outcome in the feature spec, explain how the design preserves it
+in the plan’s Constitution Check, and record the evidence and open checks in review.
+If a feature conflicts with a principle, revise the feature or propose an amendment.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+An amendment explains whose outcome changes, why, and which workflows, acceptance
+checks or existing orders it affects. The maintainer records the version and date
+at adoption and when approving an amendment. Use a major version for incompatible
+changes or removals, a minor version for new or materially expanded guidance, and
+a patch for clarifications.
+
+**Version** 1.0.1 | **Ratified** 2026-12-02 | **Last amended** 2026-12-02
