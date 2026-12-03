@@ -31,6 +31,6 @@
 
 ## Notes
 
-The out-of-order example fixes the expected display at Collected, handoff complete, last checked 12:06 PM. The late Ready result changes neither the guest’s instructions nor the freshness warning. The accessibility exercise checks what the guest hears as well as what appears on screen.
+At stale Ready the guest can explain what the restaurant last confirmed and what remains unknown. After Collected, a delayed Ready result preserves the handoff guidance, check time and freshness warning. The accessibility exercise checks what the guest hears as well as what appears on screen.
 
 All 16 items passed document review. Product behavior, timing and participant outcomes remain to be observed.
