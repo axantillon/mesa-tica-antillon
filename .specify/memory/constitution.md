@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0-draft.1 → 1.0.0-draft.2.
-Revised principle I: Honor the reviewed order → Honor accepted work.
-The checkout and staff-transition rules remain in the product specification.
+Version change: 1.0.0-draft.2 → 1.0.0-draft.3.
+Revised principle II: distinguish an uncertain outcome from a confirmed one and
+give the person a safe next action. Detailed recovery flows remain in A4, B3 and C2.
 Deferred: record RATIFICATION_DATE upon adoption.
 -->
 
@@ -27,26 +27,18 @@ show two casados totaling ₡9,000. Staff history shows who marked it Ready and 
 
 ### II. Recover from the recorded outcome
 
-A missing response leaves the outcome uncertain. While checkout is unresolved, the guest
-MUST retain the reviewed basket read-only across reloads when browser data is available.
-Checking creates no order. Retrying uses the same attempt. A recorded acceptance restores
-the same ticket and private link with current progress. A definitive rejection restores
-editing with the original correction and permanently closes that attempt. Preserve access
-to confirmation before clearing the purchased basket.
+When a response is lost, Mesa Tica MUST tell the person what remains uncertain and give
+them a safe way to check what happened. Checking leaves the order untouched. A checkout
+retry uses the original attempt. Before an employee acts again, show the current ticket
+and its history so they can decide whether another change is needed.
 
-When staff actions compete, only one change against the same revision can succeed. Show
-the other employee the current state and explain the conflict. If a change's outcome is
-unknown, consult current detail and history before inviting another deliberate action.
-An automatic retry could record a decision the employee never made.
+If current information is unavailable, identify any previous result as last known and
+show when it was checked. Keep that warning until a current read succeeds. A delayed
+response must never turn an older status into a fresh instruction.
 
-A failed refresh MUST identify any retained information as last known and preserve the
-last successful check time. A first-load failure has neither a status nor a check time.
-Only a successful current read can clear the warning. A delayed reply cannot restore old
-instructions or actions.
-
-**Review examples.** Lose a checkout confirmation and retry after closing. Staff still
-see one ticket. Deliver an older Ready update after Collected. The customer still sees
-the handoff recorded, with no invitation to collect again.
+**Review example.** An employee marks a meal Collected and the response is lost. On
+reopening the ticket, the employee can see whether the handoff was recorded. If it was,
+a late Ready response must never tell the customer to pick up the meal again.
 
 ### III. Limit access to the task
 
@@ -123,4 +115,4 @@ preserved. Record project approval, the amendment date and the new version. Use 
 version for incompatible changes or removals, a minor version for new or materially
 expanded guidance, and a patch for clarifications that preserve the obligation.
 
-**Version** 1.0.0-draft.2 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+**Version** 1.0.0-draft.3 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
