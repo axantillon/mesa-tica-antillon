@@ -876,7 +876,9 @@ flowchart TD
     Check -->|"Result inconclusive"| Uncertain["Keep availability unconfirmed and repeat the check"]
     Uncertain --> Check
     Check -->|"Ordering works"| Available["Ordering is available"]
-    Restart --> Ticket["Reconcile an existing active ticket, its accepted total and staff history"]
+    Restart -->|"Expected storage missing or empty"| Missing["Keep ordering unavailable and identify the storage problem"]
+    Missing -->|"Original data reattached"| Restart
+    Restart -->|"Expected storage present"| Ticket["Reconcile an existing active ticket, its accepted total and staff history"]
     Ticket --> Fulfill["Verify staff can advance the ticket and its original private link shows the change"]
     Fulfill --> Checkout["Verify a distinct checkout reaches the staff queue exactly once"]
     Checkout -->|"Verified"| Resumed["Confirm the shift can resume"]

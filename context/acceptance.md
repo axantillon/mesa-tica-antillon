@@ -27,24 +27,28 @@ The table and restart scenario define the required behavior for one pickup shift
 
 ### Interrupted pickup shift
 
-Exercise this scenario with test data and a clock inside the configured ordering hours.
+Exercise this scenario with test data during configured ordering hours. On Railway, run it against the single service and its attached volume. Record whether the run used a restart or a redeploy.
 
 1. Accept a two-item order, save its checkout attempt and private link, then mark it Preparing. Record its number, accepted lines and total, and the employee and time of the change.
 2. Interrupt the service. Follow the documented operator check and verify it identifies ordering as unavailable during open hours. A loaded staff queue shows its last successful check and a stale warning. A first load reports failure.
 3. Restart against the same storage. Reconcile the same ticket and history. Recover the original checkout attempt and verify there is exactly one ticket for it. Open the original link and verify it shows Preparing.
 4. Let staff mark the existing order Ready, then Collected after handoff. Verify both changes through the same private link. Submit a distinct new order during open hours and verify it appears once as Received in the staff queue. The operator can now confirm resumption. If either fulfillment or checkout cannot be verified, the check reports which part is still unavailable or unconfirmed.
 
-This scenario covers a routine interruption with intact storage. The acceptable time to resume service and the required recovery after loss of storage, including tolerable loss of accepted orders or history, are open product decisions.
+Record elapsed time from the interruption until the original ticket can advance, its private link reflects the change, and the new ticket appears. Use five minutes as a planning target for a controlled routine restart. Record the measured time for a redeploy separately, since it also depends on the deployment process.
+
+In an isolated run, start an existing installation with its data location missing or empty. Verify that checkout cannot report acceptance, that staff do not see a healthy empty queue, and that the operator can identify the storage problem. Reattach the original data and repeat the recovery check. This exercises a missing mount without deleting restaurant data.
 
 ## Proposed quality benchmarks
 
-The restaurant’s peak workload has yet to be established. The session counts, connection speeds, queue size, timing thresholds and study sizes below are proposed measurement conditions. Confirm the expected peak and time limits before using them as release criteria.
+Use a 15-minute lunch rush as the reference workload for this single restaurant. Start with 20 active tickets. Keep 20 customers browsing or checking out, 20 private tracking pages open and three staff sessions working the queue. Submit 30 distinct valid orders across the interval (two per minute). Operate the staff queue and verify every accepted checkout appears once. These are sizing assumptions for a repeatable test. Measure the timings below on the stated connections and record the environment.
 
 A4 and B3-CONFLICT apply to every attempt. The 100-case exercises below are sample sizes for finding errors. Any duplicate order, order created from a definitively rejected attempt, or overwritten staff change fails the corresponding functional requirement.
 
-- Q-MENU — Menu: with 100 concurrent customer sessions on >=10 Mbps connections, 95% of loads finish within 2 seconds.
-- Q-QUEUE — Queue: 10 staff sessions, 200 active orders and >=10 Mbps connections; 95% of loads finish within 2 seconds and 95% of matching new orders/status changes appear within 5 seconds of acceptance.
-- Q-TRACKING — Tracking: 100 active sessions on functioning connections; 95% of saved staff status changes appear within 5 seconds. Recovery obtains current status and clears the warning within 5 seconds after connectivity returns.
+- Q-MENU — Menu: under the reference workload on >=10 Mbps connections, 95% of loads finish within 2 seconds.
+- Q-QUEUE — Queue: under the same workload on >=10 Mbps connections; 95% of loads finish within 2 seconds and 95% of matching new orders/status changes appear within 5 seconds of acceptance.
+- Q-TRACKING — Tracking: under the same workload on functioning connections; 95% of saved staff status changes appear within 5 seconds. Recovery obtains current status and clears the warning within 5 seconds after connectivity returns.
+The larger 100-customer-session, 10-staff-session and 200-active-ticket figures are optional stress conditions.
+
 - Q-SUBMISSION — Submission reliability: 100 cases covering valid, repeated, lost-response and rejected attempts preserve exactly one order per accepted submission and none per rejected submission.
 - Q-CONSISTENCY — Staff consistency: 100 pairs of individually valid conflicting same-state updates yield exactly one success and one explained conflict, with deliberate valid recovery.
 - Q-USABILITY-ORDER — Human usability: 9/10 first-time users complete a three-item order unaided within 3 minutes.
