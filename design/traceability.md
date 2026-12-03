@@ -11,7 +11,7 @@ All eleven user stories have a detailed interaction sequence. Every named respon
 | A5 | Confirmation, saved link and same-tab restoration | A5-confirmation-link.mmd; C1-private-summary.mmd; C2-tracking-refresh.mmd | CustomerView, Confirmation, Cart, TrackingView, TrackingController, TrackingService | A5, C1, C2 |
 | B1 | Access and queue | B1-queue.mmd | StaffView, AuthController, AccessService, IdentityStore, UpdateCoordinator, StaffOrderController, OrderService, OrderStore | B1, B1-STALE, ACCESS |
 | B2 | Accepted detail | B2-detail.mmd | StaffView, UpdateCoordinator, StaffOrderController, AccessService, OrderService, OrderLifecycle, OrderStore, Order, OrderedItem, StatusChange | B2, ACCESS |
-| B3 | Progress and conflict | B3-transition.mmd | StaffView, StaffOrderController, AccessService, OrderService, OrderLifecycle, OrderStore, Order, StatusChange, Employee | B3, B3-CONFLICT, ACCESS |
+| B3 | Progress and conflict | B3-transition.mmd | StaffView, StaffOrderController, AccessService, OrderService, OrderLifecycle, OrderStore, Order, StatusChange, Employee | B3, B3-CONFLICT, B3-RECOVERY, ACCESS |
 | C1 | Private access | C1-private-summary.mmd | TrackingView, TrackingController, TrackingService, OrderStore | C1, ACCESS |
 | C2 | Current status | C2-tracking-refresh.mmd | TrackingView, UpdateCoordinator, TrackingController, TrackingService, OrderStore | C2 |
 | C3 | Collection guidance | C3-instructions.mmd | TrackingView, TrackingController, TrackingService, OrderStore, RestaurantStore | C3 |

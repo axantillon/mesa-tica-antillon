@@ -52,7 +52,7 @@ Staff sign in using provisioned credentials and can sign out. Failed sign-in has
 
 The default queue contains Received, Preparing and Ready orders, oldest submission first with a stable order-number tie-break. Filters: Active (default), each of the five statuses, and All. Collected/Cancelled disappear from Active after a confirmed update but remain reachable through filters. Opening an order and returning preserves the chosen filter. Empty filtered results say no orders match that filter.
 
-New matching orders and status changes appear automatically while the page is open, including status changes made by another staff member. Preserve the chosen filter. Show last successful refresh time, not simply the last order's change time. Refresh failure leaves the last known information visible with a clear stale warning; a successful recovery fetches current information and clears it. Never label stale data as current.
+New matching orders and status changes appear automatically while the page is open, including status changes made by another staff member. Preserve the chosen filter. Show last successful refresh time, not simply the last order's change time. Refresh failure leaves the last known information visible with a clear stale warning; a successful recovery fetches current information and clears it. A delayed response cannot replace newer queue or detail information, advance the displayed check time, or restore an obsolete action.
 
 ## B2: Inspect an order
 
@@ -80,7 +80,7 @@ A temporarily unavailable/stale detail view makes no claims that a change succee
 
 A saved private link opens only its associated order in a browser without signing in or installing an app. It can be reopened on another device by its holder. Anyone with that link can view that order: tell customers to keep it private. Order numbers identify pickup, but do not independently grant online access. Missing/invalid links disclose no order information and do not distinguish guessed order numbers. A timeout or service failure is an unavailable update, not evidence the link is invalid. No lost-link search or public order directory exists.
 
-Show accepted contents/total, order number, submission time and current status. Automatically update the open page and show the last successful check. Failed updates keep the last known status visible with an unmistakable warning that it may be out of date. When connectivity returns, obtain current information before clearing the warning. Stale Ready data must also display the warning; it is not a new confirmation to collect.
+Show accepted contents/total, order number, submission time and current status. Automatically update the open page and show the last successful check. Failed updates keep the last known status visible with an unmistakable warning that it may be out of date. When connectivity returns, obtain current information before clearing the warning. Stale Ready data carries the same warning. Once a newer status has been shown, an older response cannot change its instructions or last successful check time.
 
 | Status | Customer meaning / next step |
 |---|---|

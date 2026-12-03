@@ -17,7 +17,10 @@ sequenceDiagram
     S->>O: findByPrivateLink(privateLink)
     O-->>S: Associated current order or unavailable
     S-->>C: Safe snapshot with its status-specific guidance, or unavailable
-    alt Successful current snapshot
+    alt Older snapshot arrives after a newer one
+    C-->>U: Delayed response
+    U->>U: Discard it and preserve displayed status, guidance and check time
+    else Successful current snapshot
     C-->>U: Current information
     U-->>UI: Render current status, update successful time, clear warning
     UI->>UI: showSummary(snapshot)
@@ -40,4 +43,3 @@ sequenceDiagram
     end
     end
     end
-    Note over UI,U: Choose the update transport and verify freshness end to end without erasing active input.

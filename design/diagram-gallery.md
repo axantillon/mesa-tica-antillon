@@ -129,12 +129,17 @@ flowchart TB
     Review["Customer reviews selected dishes, quantities and total"] --> Check["Check valid items/quantities, current prices/availability and opening hours"]
     Check -->|"Correction needed"| Correct["Explain correction, keep cart, create no order"]
     Check -->|"Valid new submission"| Accept["Accept exactly one Received order; preserve contents/total; provide number and private link"]
-    Retry["Repeat the same submission after missing confirmation"] --> Recover["Recover same accepted result, including after closing; never create a duplicate"]
+    Missing["Confirmation missing"] --> CheckAttempt{"Check the original attempt"}
+    CheckAttempt -->|"Accepted"| Found["Show the original order and its current status, even after closing"]
+    CheckAttempt -->|"Definitively rejected"| Rejected["Show the recorded correction and keep the cart"]
+    CheckAttempt -->|"Pending, absent, or check unavailable"| Pending["Explain uncertainty and retain the reviewed selection"]
+    Pending -->|"Customer retries safely"| Retry["Submit the same attempt under A3 rules"]
+    Retry -->|"Response lost"| CheckAttempt
+    Retry -->|"Acceptance known"| Found
+    Retry -->|"Rejection known"| Rejected
     Conflict["Two staff actions based on the same observed order state"] --> One["Accept one; reject the stale action; show current state and require deliberate review"]
     Link["Private tracking link"] --> Associated["Show only associated order; no order-number search or public directory"]
     Lost["Updates unavailable"] --> Stale["Keep last known information/time and show warning; clear only after successful refresh"]
-    note1["Mechanisms for retries, access control, updates, persistence and conflict handling are implementation choices."]
-    note1 -.-> Accept
 ```
 
 ## 05-logical-architecture
@@ -410,12 +415,16 @@ sequenceDiagram
     participant Cart as Cart
     participant Tracking as TrackingView
     Note over Customer,UI: Begins only with a known acceptance result from A3 or A4. No new order is submitted here.
-    UI->>UI: showConfirmation(confirmation)
+    UI->>UI: Show original order number, accepted items and total
     alt Status Received
     UI-->>Customer: Order received, accepted number, items/total, status and pay-at-collection guidance
-    else Recovered order has progressed
-    UI-->>Customer: Same number and items/total, current status and its next step, pay-at-collection guidance unless collected, not reset to Received
-    else Recovered order was cancelled
+    else Status Preparing
+    UI-->>Customer: Kitchen is preparing the meal, wait to collect and pay at collection
+    else Status Ready
+    UI-->>Customer: Show pickup location and order number, pay at collection
+    else Status Collected
+    UI-->>Customer: Handoff complete, no invitation to collect or pay
+    else Status Cancelled
     UI-->>Customer: Same number and items/total, this order was cancelled, view progress for the reason and contact under C3, no invitation to collect or pay
     end
     UI->>UI: retainConfirmation(confirmation)
@@ -749,7 +758,10 @@ sequenceDiagram
     S->>O: findByPrivateLink(privateLink)
     O-->>S: Associated current order or unavailable
     S-->>C: Safe snapshot with its status-specific guidance, or unavailable
-    alt Successful current snapshot
+    alt Older snapshot arrives after a newer one
+    C-->>U: Delayed response
+    U->>U: Discard it and preserve displayed status, guidance and check time
+    else Successful current snapshot
     C-->>U: Current information
     U-->>UI: Render current status, update successful time, clear warning
     UI->>UI: showSummary(snapshot)
@@ -772,7 +784,6 @@ sequenceDiagram
     end
     end
     end
-    Note over UI,U: Choose the update transport and verify freshness end to end without erasing active input.
 ```
 
 ## C3-instructions
