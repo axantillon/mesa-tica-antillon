@@ -1,6 +1,6 @@
 # Feature Specification: Staff fulfillment
 
-**Feature branch** `002-staff-fulfillment` · **Created** 2026-12-03 · **Status** Draft for review
+**Feature branch** `002-staff-fulfillment` · **Created** 2026-12-03 · **Status** Reviewed for planning
 
 **Scope** An authorized employee follows an accepted pickup ticket from the kitchen queue to handoff. Coworkers share its progress. The guest sees the outcome through the order’s existing private link. Restaurant operations provisions accounts.
 
@@ -93,11 +93,11 @@ An employee starts preparation, marks the meal Ready or explains why the restaur
 | ID | How to judge the outcome |
 | --- | --- |
 | SC-01 | In the counter exercise, observe whether the employee finds the numbered Ready ticket, verifies the meal and records collection after handoff without help. Record assistance or wrong selections even if the correct ticket is eventually collected. Inspect both histories: the matched ticket has one new Collected entry and the similar ticket is unchanged. On return, the selected filter is preserved and the guest’s link shows Collected. Exercise the same outcome with keyboard and screen-reader access. |
-| SC-02 | Across all five starting statuses, every allowed transition succeeds with exactly one attributed entry and every disallowed transition leaves status and history unchanged. Compare staff and guest views after each acceptance, including cancellation. Guest views and public errors disclose zero employee identities or internal history entries. |
-| SC-03 | In every competing pair, observe one accepted change, one explained conflict and no silent retry. The proposed consistency exercise samples 100 pairs, including confirmation held across a refresh. In the lost-response exercise, repeated checks create zero entries and reveal the one original entry if the change was accepted. |
-| SC-04 | For each access and request rejection in FR-01, FR-02 and FR-11, verify zero disclosures of protected data, zero order/history changes and a successful subsequent valid staff operation. Exercise direct reads and changes, including with guest-only access. |
+| SC-02 | From each of the five statuses, exercise the lifecycle with authorized staff acting on the current ticket. Each permitted change with its prerequisites met adds exactly one attributed entry. Each disallowed change leaves status and history unchanged. Compare staff and guest views after each acceptance, including cancellation. Guest views and public errors disclose zero employee identities or internal history entries. |
+| SC-03 | For two individually valid changes competing from the same ticket revision, verify one accepted change, one explained conflict and no automatic retry. The proposed exercise samples 100 pairs; the guarantee applies to every pair meeting those conditions. For the lost-response cases in Story 3.5, verify staff can identify the recorded employee and that repeated checks add zero entries. |
+| SC-04 | For each access and request rejection in FR-01, FR-02 and FR-11, verify zero disclosures of protected data, zero order/history changes and a successful subsequent valid staff operation. Exercise direct reads and changes, including with guest-only access. For an authorized employee, compare an unknown filter with a valid filter having zero matches. Only the valid selection can report a current, empty queue. |
 | SC-05 | In observed staff exercises, keyboard and screen-reader users can each identify the ticket, distinguish empty, stale, expired-access, conflict and uncertain outcomes, and carry out or explain the next permitted step unaided. Check cancellation focus/return, announced corrections, retained input and focus during a refresh, zoom/reflow, contrast, target usability and applicable motion/transparency preferences. Record any missed outcome or assistance. |
-| SC-06 | **Proposed queue targets.** Under the reference workload below on connections of at least 10 Mbps, 95% of queue loads finish within 2 seconds and 95% of matching new orders or status changes appear within 5 seconds of acceptance. Record the environment and measured times separately. Verify all 30 new accepted orders appear exactly once in the matching queue. |
+| SC-06 | **Proposed queue targets.** Under the reference workload below on connections of at least 10 Mbps, 95% of queue loads finish within 2 seconds and 95% of matching new orders or status changes appear within 5 seconds of acceptance. Record the environment and measured times separately. During that exercise, verify each newly accepted order appears once in the matching queue. A duplicate row fails FR-03 regardless of timing or workload. |
 
 ## Assumptions
 
