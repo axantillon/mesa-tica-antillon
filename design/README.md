@@ -1,6 +1,6 @@
 # Product and logical software design
 
-These models define Mesa Tica's boundaries, responsibilities, interactions and consistency guarantees. They are the design to implement. Language, framework, rendering strategy, identity technology, data technology, transport, concurrency algorithms and hosting remain implementation choices.
+These diagrams record the design developed in Project 2. Use them as inputs to Project 3 feature specs and plans, especially where a sequence explains a product rule or a failure case.
 
 ## Reading the diagrams
 
@@ -29,9 +29,9 @@ Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class 
 | `C2-tracking-refresh.mmd` | UpdateCoordinator and private reads with stale/recovery handling. Defines observable freshness without requiring polling or push. |
 | `C3-instructions.mmd` | Private order lookup plus restaurant content and status-specific guidance. Keeps readiness/cancellation meaning consistent. |
 
-## How to implement this design
+## How Project 2 modeled the requirements
 
-The named classes are logical software responsibilities and contracts. Use framework-native handlers, functions, components or classes where appropriate; do not manufacture wrapper classes solely to match notation. Preserve the responsibilities and guarantees, and document the mapping to actual code. The class diagram is not a database schema. Named value types such as Money, Revision, CustomerContext and list types describe meaning without imposing a wire/storage representation. Shared stores in the architecture are persistence handlers, not mandatory additional servers.
+The component and operation names below describe the inherited models. For example, Money represents an amount, Revision identifies the state an employee observed, and the shared stores represent persistence responsibilities. A Project 3 plan may assign these responsibilities to different components.
 
 Request boundaries validate representation and values before business actions. Malformed JSON, unsupported body type and unknown filters are client errors as specified in `context/product-specification.md`, not empty success or internal server failure. Existing controllers/page handlers own this responsibility; no extra wrapper layer is required. Request rejection does not mutate orders or bypass staff access checks.
 
@@ -49,4 +49,4 @@ UpdateCoordinator describes current-information delivery, last-success state and
 
 ## Consistency and precedence
 
-The specification governs product behavior, and restaurant/menu content supplies concrete values. The architecture, detailed design and sequences govern logical responsibilities and interactions. Concept/state/rule diagrams are supporting views of the same product. Minor realization details remain autonomous implementation choices; do not remove a product guarantee to simplify a technical choice. Supplied inputs remain unchanged during implementation. Record concrete architecture/class mappings and actual verification in implementation outputs.
+The [product specification](../context/product-specification.md) governs behavior, the [restaurant and menu](../context/restaurant-and-menu.md) supplies concrete values, and the [acceptance criteria](../context/acceptance.md) describe observable outcomes. Use the diagrams to understand those guarantees. In the feature plan, explain how the selected design preserves them. If an intended behavior changes, revise the requirement and its acceptance criteria together.

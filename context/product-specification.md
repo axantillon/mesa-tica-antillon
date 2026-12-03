@@ -6,7 +6,7 @@ Mesa Tica is a fictional single-restaurant pickup-ordering product. Customers ch
 
 Maya is comfortable ordering on her phone during a short lunch break. Luis coordinates kitchen work and needs clear, low-effort staff controls. Helen needs a readable saved-link experience with unmistakable collection guidance. `audience.md` describes these illustrative profiles and scenarios; `user-stories.md` defines customer ordering A1-A5, staff management B1-B3 and tracking C1-C3.
 
-This specification defines product behavior. Restaurant content is in `restaurant-and-menu.md`, screen behavior and wording in `experience.md`, and completion criteria in `acceptance.md`. Product and logical software models in `design/` define the responsibilities and interactions that realize these requirements.
+This specification defines product behavior. Restaurant content is in `restaurant-and-menu.md`, screen behavior and wording in `experience.md`, and completion criteria in `acceptance.md`. The inherited models in [the design guide](../design/README.md) illustrate how Project 2 supported these requirements.
 
 ## Scope
 
@@ -110,6 +110,6 @@ Keep request errors, business corrections, access denial, stale-action conflict 
 
 ## Implementation freedom and completion
 
-Implement the logical architecture, responsibilities, interactions and guarantees in `design/`. The implementation chooses concrete runtime organization, language, framework, data representation/technology, authentication mechanism, routes, identifiers, update transport, concurrency/retry algorithms, dependencies, deployment and visual implementation. Logical classes can map to framework-native constructs; no particular library or vendor is required.
+Use the inherited diagrams when planning a feature to identify required behavior, including failure and recovery cases. The Spec Kit plan may retain or change the component structure. Explain how the chosen design preserves the applicable product rules and acceptance criteria. For example, concurrent retries of one accepted checkout must resolve to the same order regardless of which component handles the retry.
 
 Deliver the end-to-end product, not a static mockup or fabricated order workflow. Verify against `acceptance.md`, document actual setup and deployment steps, and distinguish measured outcomes from targets. Local operation must not require an existing hosted account, external-service credential or purchased asset. Deployment documentation can describe account-dependent steps separately.
