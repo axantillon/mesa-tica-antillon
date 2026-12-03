@@ -6,7 +6,7 @@ Mesa Tica is a fictional single-restaurant pickup-ordering product. Customers ch
 
 Maya is comfortable ordering on her phone during a short lunch break. Luis coordinates kitchen work and needs clear, low-effort staff controls. Helen needs a readable saved-link experience with unmistakable collection guidance. `audience.md` describes these illustrative profiles and scenarios; `user-stories.md` defines customer ordering A1-A5, staff management B1-B3 and tracking C1-C3.
 
-This specification defines product behavior. Restaurant content is in `restaurant-and-menu.md`, screen behavior and wording in `experience.md`, and completion criteria in `acceptance.md`. The inherited models in [the design guide](../design/README.md) illustrate how Project 2 supported these requirements.
+This specification defines product behavior. Restaurant content is in `restaurant-and-menu.md`, screen behavior and wording in `experience.md`, and completion criteria in `acceptance.md`. The models in the [design guide](../design/README.md) illustrate how the workflows support these requirements.
 
 ## Scope
 

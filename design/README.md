@@ -1,6 +1,6 @@
 # Product and logical software design
 
-These diagrams record the design developed in Project 2. Use them as inputs to Project 3 feature specs and plans, especially where a sequence explains a product rule or a failure case.
+These diagrams illustrate Mesa Tica’s product rules, including how ordering, fulfillment, and tracking handle failures. They serve as inputs to feature specifications and plans.
 
 ## Reading the diagrams
 
@@ -29,9 +29,9 @@ Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class 
 | `C2-tracking-refresh.mmd` | UpdateCoordinator and private reads with stale/recovery handling. Defines observable freshness without requiring polling or push. |
 | `C3-instructions.mmd` | Private order lookup plus restaurant content and status-specific guidance. Keeps readiness/cancellation meaning consistent. |
 
-## How Project 2 modeled the requirements
+## Responsibilities in the design
 
-The component and operation names below describe the inherited models. For example, Money represents an amount, Revision identifies the state an employee observed, and the shared stores represent persistence responsibilities. A Project 3 plan may assign these responsibilities to different components.
+The component and operation names below describe the models. For example, Money represents an amount, Revision identifies the state an employee observed, and the shared stores represent persistence responsibilities. A feature plan may assign these responsibilities to different components.
 
 Request boundaries validate representation and values before business actions. Malformed JSON, unsupported body type and unknown filters are client errors as specified in `context/product-specification.md`, not empty success or internal server failure. Existing controllers/page handlers own this responsibility; no extra wrapper layer is required. Request rejection does not mutate orders or bypass staff access checks.
 
