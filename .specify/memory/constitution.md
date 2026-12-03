@@ -1,83 +1,58 @@
 # Mesa Tica Constitution
 
-During a pickup shift, a guest needs to know what the restaurant
-accepted, an employee needs to know which meal to hand over, and an operator needs to
-know whether ordering and fulfillment can continue.
+During a pickup shift, guests, employees and operators depend on the same record of
+what the restaurant has accepted. These principles guide the decisions each person
+can make from that record.
 
 ## Core Principles
 
 ### I. Honor accepted work
 
-When Mesa Tica confirms an order or a staff action, it MUST preserve what the person
-reviewed and what the restaurant accepted. Each accepted checkout attempt MUST produce
-exactly one kitchen ticket, including when retries arrive together. If the terms or
-order state change in a way that affects the decision, show the change and ask the
-person to decide again. Later changes may advance the ticket while preserving its
-accepted contents and the record of who changed it and when.
+When Mesa Tica accepts an action, people must be able to rely on the terms they
+reviewed and the result it recorded. Repeating the same request must have no
+additional effect. Later changes must preserve the original agreement and its history.
+If the terms of a pending decision change, the person must see the change and decide again.
 
 ### II. Recover from the recorded outcome
 
-When a response is lost, Mesa Tica MUST tell the person what remains uncertain and give
-them a safe way to check what happened. Checking leaves the order untouched. A checkout
-retry uses the original attempt.
-
-When two employees submit valid competing changes based on the same ticket revision,
-exactly one takes effect. Reject the stale change and explain the conflict. If an
-employee loses the response to a change, never resend that change automatically.
-After a conflict or a lost response, the employee must see the current ticket and
-its history before choosing another action.
-
-If current information is unavailable, identify any previous result as last known and
-show when it was checked. Keep that warning until a current read succeeds. A delayed
-response must never turn an older status into a fresh instruction.
+People must be able to distinguish a confirmed outcome, an uncertain outcome and
+information that was current only at an earlier time. Checking what happened must
+leave the record untouched. An action based on an outdated state must never overwrite
+someone else’s work. Explain the conflict and show the current state before asking
+the person to act again.
 
 ### III. Limit access to the task
 
-Mesa Tica MUST collect only the information needed for the task and check permission
-on every protected read or change. A guest can order without an account or contact
-details. The staff queue, employee history and fulfillment actions require a valid
-session for a provisioned employee. Changing dish availability requires operator access.
-
-A pickup number identifies a meal at the counter and grants no online access. Explain
-that anyone holding the unguessable private link can read that one order’s customer-facing
-details. Employee identities and fulfillment controls remain restricted to staff.
+Collect only the information a task requires. For every protected read or change,
+check that the person has permission for that action on that record. A pickup number
+identifies a meal at the counter and grants no online access. Anyone holding the
+private tracking link can read only that order’s customer-facing details.
 
 ### IV. Make the next action understandable
 
-People with the same role viewing the same order state MUST be able to determine
-independently what happened and what to do next, including when the right action is to
-wait. The status, available actions and guidance must convey the same meaning on a
-phone, on a staff tablet or desktop, and through a screen reader.
-
-People must be able to complete each supported journey using a keyboard or screen reader.
-Give controls meaningful names, visible focus and usable targets. Use readable contrast
-and text that reflows when enlarged. Announce status changes and errors accessibly,
-explain how to correct a problem, and preserve focus and useful input during live updates.
+People with the same role and information must be able to determine independently
+what happened and what to do next, including when to wait. Across supported
+interfaces, people must be able to reach the same conclusion and carry out the same
+action, including when using a keyboard or screen reader.
 
 ## Evidence for feature review
 
-For each consequential feature decision, identify who is affected, what they need to
-understand or do, and what observable outcome would show the feature supports them.
-Check a failure or competing action when it could change that outcome. Record what
-was observed, under what conditions, and what remains unverified.
-
-Label assumptions and proposed targets explicitly. A claim about user understanding
-requires observing people interpret or use the interface. A claim about hosted behavior
-requires exercising the feature in the hosted environment.
+For each consequential decision, identify who relies on it and what outcome they
+should observe, including when something goes wrong. Distinguish assumptions and
+targets from observations. Record the conditions and what remains unverified.
+Claims about understanding require observing people. Claims about hosted behavior
+require observation in that environment.
 
 ## Governance
 
-The project maintainer adopts this constitution by recording the version and
-ratification date. For each feature, the specification states the observable outcome
-required by the applicable principles. The plan’s Constitution Check explains how the
-design preserves that outcome. The change review points to the evidence and identifies
-any checks still open.
+State the required outcome in the feature spec, explain how the design preserves it
+in the plan’s Constitution Check, and record the evidence and open checks in review.
+If a feature conflicts with a principle, revise the feature or propose an amendment.
 
-When a feature conflicts with a principle, revise the feature or propose an amendment.
-An amendment explains who would experience a different outcome and why, identifies
-the affected workflows and acceptance checks, and accounts for orders already accepted
-when relevant. The maintainer records approval, the amendment date and the new version.
-Use a major version for incompatible changes or removals, a minor version for new or
-materially expanded guidance, and a patch for clarifications that preserve the obligation.
+An amendment explains whose outcome changes, why, and which workflows, acceptance
+checks or existing orders it affects. The maintainer records the version and date
+at adoption and when approving an amendment. Use a major version for incompatible
+changes or removals, a minor version for new or materially expanded guidance, and
+a patch for clarifications.
 
-**Version** 1.0.0 | **Ratified** 2026-12-02 | **Last amended** 2026-12-02
+**Version** 1.0.1 | **Ratified** 2026-12-02 | **Last amended** 2026-12-02
