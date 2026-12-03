@@ -50,22 +50,6 @@ Give controls meaningful names, visible focus and usable targets. Use readable c
 and text that reflows when enlarged. Announce status changes and errors accessibly,
 explain how to correct a problem, and preserve focus and useful input during live updates.
 
-## Shift continuity
-
-The hosted product MUST operate in one Railway service with its durable data on one
-attached volume. Setup is deliberate and safe to repeat. Restarting or redeploying with
-that same intact volume must preserve accepted tickets, checkout outcomes, private links,
-staff history and availability changes. If an established installation loses access to
-its expected data, keep ordering unavailable and identify the storage problem. An empty
-queue would mislead the kitchen into abandoning accepted work.
-
-An operator must be able to distinguish scheduled closure, outage and resumed service.
-To verify resumption during opening hours, reconcile a pre-interruption ticket and its
-history, advance it, observe the change through its original link, and place a distinct
-new order that appears once in the queue. Identify any step still unconfirmed. Record
-the environment and whether the interruption was a restart or a redeploy. A documented
-manual check is sufficient.
-
 ## Evidence for feature review
 
 For each affected journey, specify who acts, what they know when they act, and which
@@ -78,7 +62,7 @@ The product specification defines feature behavior,
 the experience guide explains what people need to understand, and the acceptance criteria
 supply the scenarios. The product concepts and lifecycle diagrams clarify identity and
 permitted transitions. Implementations may vary in storage format, update mechanism and
-interface layout when they preserve these outcomes and the hosting boundary.
+interface layout within the deployment constraints in the [product specification](../../context/product-specification.md#restaurant-configuration-and-startup-responsibilities).
 
 Distinguish required behavior from proposed benchmarks. For example, one ticket per
 accepted attempt is required every time. Lunch-rush volumes are workload assumptions,
@@ -96,4 +80,4 @@ preserved. Record project approval, the amendment date and the new version. Use 
 version for incompatible changes or removals, a minor version for new or materially
 expanded guidance, and a patch for clarifications that preserve the obligation.
 
-**Version** 1.0.0-draft.5 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+**Version** 1.0.0-draft.6 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
