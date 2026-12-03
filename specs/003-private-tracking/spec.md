@@ -32,7 +32,7 @@ Helen leaves the page open while the kitchen works. She can tell the difference 
 |---|---|
 | First check in progress, then a timeout | The page first indicates that it is checking. On failure it says updates are unavailable and that it will check again. There is no confirmed status, pickup or payment instruction, or successful check time. The failure does not invalidate the link. |
 | Successful check, then normal progress | The page shows the status, matching next step and last successful check time together. A saved staff change appears automatically while the page is open. A successful current check of an unchanged status updates the check time even if the restaurant last changed the order much earlier. |
-| Later check fails | The last known status, its guidance and its successful check time stay together. A warning beside them says the information may be out of date. This applies to every status. If the last check showed Ready, someone reading or hearing the page can tell that pickup was confirmed then and that readiness now is unknown. The earlier collection and payment instructions remain identifiable as last known. |
+| Later check fails | The last known status, its guidance and its successful check time stay together. A warning beside them says the information may be out of date. This applies to every status. If the last check showed Ready, someone reading or hearing the page can tell that the meal was ready at that check and that readiness now is unknown. The earlier collection and payment instructions remain identifiable as last known. |
 | Connection returns while the service is still unavailable | Automatic checking continues. Reconnection, a pending check or a further failure leaves the warning and earlier time in place. A successful current check shows the confirmed status, its guidance and new check time together and clears the warning, even if the status stayed the same. |
 | Older Ready result arrives after Collected | The page keeps Collected, its handoff guidance and the time of the check that confirmed it. No pickup or payment prompt appears or is announced. If a failure had added a stale warning since that check, the older result also leaves that warning in place. |
 
@@ -42,7 +42,7 @@ Helen needs an answer she can act on, including when she reads the page with a s
 
 **Why this priority matters.** The same accepted total remains visible before and after handoff. Only the recorded status tells Helen whether to bring payment and collect the meal now.
 
-**Independent test.** Open the saved link for each recorded status and ask the guest what to do about pickup and payment. Repeat with a failed update and ask when the instruction was last confirmed.
+**Independent test.** Keep the guest’s link open as staff record progress. At Ready, ask the guest where to go, which number to show and when to pay. After staff record handoff, ask whether tracking directs them to collect or pay again. On a separately cancelled order, ask what happened and why. Compare the guest’s answers with the recorded ticket and the guidance below.
 
 | Given the recorded status | When the guest reads or hears the guidance, they can determine |
 |---|---|
@@ -50,7 +50,7 @@ Helen needs an answer she can act on, including when she reads the page with a s
 | Preparing | The kitchen is preparing the meal. Keep waiting for Ready. Payment is due at collection. |
 | Ready | “Collect at the Mesa Tica pickup counter. Show your order number and pay at collection.” Display this order’s pickup number with the instruction. |
 | Collected | The meal has been handed over. Pickup is finished. Retain the accepted summary and omit any instruction to collect or pay again. |
-| Cancelled | Pickup is finished without collection. Show the exact confirmed cancellation reason and `demo-contact@example.invalid` labeled “Demo contact — not monitored.” Retain the accepted summary and omit collection and payment instructions. |
+| Cancelled | The restaurant cancelled the order. There is no meal to collect. Show the exact confirmed cancellation reason and `demo-contact@example.invalid` labeled “Demo contact — not monitored.” Retain the accepted summary and omit collection and payment instructions. |
 
 **Accessible decision.** While the guest is reading or has keyboard focus on a control, a status change, failed check or recovery leaves focus in place. Meaningful changes are announced in words. A guest can find the order number, status, guidance, warning and check time independently, including on a phone with enlarged text. On an initial failure they can determine that no status has been confirmed.
 
@@ -88,10 +88,10 @@ Helen needs an answer she can act on, including when she reads the page with a s
 | ID | Review or measurement condition | Expected outcome |
 |---|---|---|
 | SC-01 | Compare the two orders in Story 1 on a second device. Check both final states, missing and invalid links, a guessed number and access beyond the guest view. | Each valid link shows exactly its own accepted summary. Unauthorized reads disclose zero protected details. Guest actions produce zero changes. |
-| SC-02 | Exercise every row of Stories 2 and 3. Repeat failure and recovery in each of the five states, including a recovery with no status change. | Every displayed status, instruction and check time matches the last successful current check. Every stale view is labeled. The delayed Ready result causes zero repeated pickup or payment prompts. |
+| SC-02 | Check guidance for each of the five recorded states. Exercise the freshness cases in Story 2, including a stale Ready check that recovers to Ready and a late Ready result after Collected. | Every displayed status, instruction and check time matches the last successful current check. Every stale view is labeled. The delayed Ready result causes zero repeated pickup or payment prompts. |
 | SC-03 | Observe keyboard-only and screen-reader users opening the link, following a change, encountering initial and later failures, and recovering. Check focus, announcements, scaling and reflow, contrast, targets and applicable display preferences. | In each case the guest can independently identify the meal when available, the status or uncertainty, how current the information is, and the appropriate next action. Record any missed announcement, wrong decision or assistance. |
 | Q-TRACKING — proposed target | During a 15-minute lunch rush, start with 20 active tickets. Keep 20 guests browsing or checking out, 20 tracking pages open and three staff sessions working the queue. Submit 30 distinct valid orders across the interval and verify each appears once. Record environment and connection conditions. | On functioning connections, 95% of saved staff status changes appear on the open tracking page within 5 seconds of being saved. After connectivity returns, obtain current status and clear the warning within 5 seconds. Elapsed time alone never clears the warning. |
-| Q-USABILITY-TRACKING — proposed target | Give 10 people with basic smartphone skills a saved link on a phone. Time from opening the link until each identifies the status and says whether to collect. Record time, answer and any assistance. | At least 9 of 10 answer both questions correctly, unaided, within 15 seconds. |
+| Q-USABILITY-TRACKING — proposed target | Give 10 people with basic smartphone skills a saved link on a phone. Across the exercise include orders where the right decision is to wait, collect, or recognize pickup has ended. Time from opening the link until each person identifies the status and says whether to collect. Record the assigned status, time, answer and any assistance. | At least 9 of 10 answer both questions correctly, unaided, within 15 seconds. |
 
 These are acceptance exercises and proposed benchmarks. Timing and guest understanding require measurement and observation.
 

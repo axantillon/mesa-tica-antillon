@@ -8,7 +8,7 @@
 
 - [x] The spec describes observable behavior without prescribing languages, frameworks or interfaces for implementation.
 - [x] Each story serves a guest decision about order identity, freshness or pickup.
-- [x] The worked meal, times and five pickup instructions are understandable to a restaurant or guest reviewer.
+- [x] The worked meal, freshness examples and five pickup outcomes are understandable to a restaurant or guest reviewer.
 - [x] Prioritized stories, independent tests, edge cases, functional requirements, entities, measurable outcomes and assumptions are complete.
 
 ## Requirement Completeness
