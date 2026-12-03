@@ -1,6 +1,6 @@
 # Diagram gallery
 
-This page renders the canonical Mermaid sources for review. The `.mmd` files remain authoritative; refresh this gallery when their sources change. For the complete class model, use the [four readable class views](class-views.md) and [full source](diagrams/06-detailed-design.mmd). Descriptions and logical-design contracts are in the [design guide](README.md).
+Start with the [product concepts](#02-product-concepts) and [order lifecycle](#03-order-lifecycle). Each diagram below links to its Mermaid source. The [design guide](README.md) explains the guarantees behind the interactions. For individual components in the reference design, see the [class views](class-views.md) or the [complete class model](diagrams/06-detailed-design.mmd).
 
 ## 01-context
 
@@ -707,36 +707,25 @@ sequenceDiagram
 [Source](diagrams/C1-private-summary.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
 sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as TrackingView
-    participant C as TrackingController
-    participant S as TrackingService
-    participant O as OrderStore
-    Customer->>UI: Open saved private link
-    UI->>C: getSummary(privateLink)
-    alt Connection and service available
-    C->>S: getSnapshot(privateLink)
-    S->>O: findByPrivateLink(privateLink)
-    alt Valid link
-    O-->>S: Associated accepted order
-    S-->>C: Public summary, excluding employee identities/access details
-    C-->>UI: Safe order snapshot
-    UI->>UI: showSummary(snapshot)
-    UI-->>Customer: Recognizable number, submission time, accepted items/total and status
-    else Missing or invalid link
-    O-->>S: No accessible order
-    S-->>C: Generic unavailable result, no order data
-    C-->>UI: Link guidance, no numeric lookup
-    UI->>UI: showUnavailable()
-    UI-->>Customer: We couldn't open this tracking link, check the full saved link, no order details
+    actor Holder as Customer with saved link
+    participant Page as Tracking page
+    participant App as Mesa Tica service
+    participant Orders as Accepted orders
+    Holder->>Page: Open private link
+    Page->>App: Read public summary using the link
+    App->>Orders: Find the order associated with this link
+    alt Valid link and associated order
+        Orders-->>App: Accepted number, time, lines, total, status and cancellation reason if applicable
+        App-->>Page: One public snapshot with guidance for that status (C3)
+        Page-->>Holder: Order details, current progress and next step
+    else Link missing or invalid
+        App-->>Page: Unavailable link, no order details
+        Page-->>Holder: Check the full saved link
+    else Read fails or times out
+        Page-->>Holder: Updates unavailable (C2)
     end
-    else No response before timeout, or connection or service failure
-    UI-->>Customer: Updates are unavailable, no fabricated status or last-checked time, not reported as an invalid link
-    end
-    Note over Customer,O: Possession grants read access to this order only, not staff operations. No customer login or app installation.
+    Note over Page,App: The link grants read access to one order. An order number alone grants none. Staff identities and actions are private.
 ```
 
 ## C2-tracking-refresh
@@ -744,51 +733,20 @@ sequenceDiagram
 [Source](diagrams/C2-tracking-refresh.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
-sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as TrackingView
-    participant U as UpdateCoordinator
-    participant C as TrackingController
-    participant S as TrackingService
-    participant O as OrderStore
-    Customer->>UI: Leave private tracking page open
-    UI->>U: observe(target, view)
-    loop Automatic refresh while page open
-    U->>U: refresh(target)
-    alt Connection and service available
-    U->>C: getSummary(privateLink)
-    C->>S: getSnapshot(privateLink)
-    S->>O: findByPrivateLink(privateLink)
-    O-->>S: Associated current order or unavailable
-    S-->>C: Safe snapshot with its status-specific guidance, or unavailable
-    alt Older snapshot arrives after a newer one
-    C-->>U: Delayed response
-    U->>U: Discard it and preserve displayed status, guidance and check time
-    else Successful current snapshot
-    C-->>U: Current information
-    U-->>UI: Render current status, update successful time, clear warning
-    UI->>UI: showSummary(snapshot)
-    UI->>UI: showInstructions(snapshot)
-    UI-->>Customer: Current status, its next step and last successful check
-    else Invalid link
-    C-->>U: Link unavailable without order data
-    U-->>UI: Show unavailable-link state, no invented status
-    UI->>UI: showUnavailable()
-    UI-->>Customer: We couldn't open this tracking link, check the full saved link, no order details
-    end
-    else No response before timeout, or connection or service failure
-    U-->>UI: Keep last information/time and mark stale
-    UI-->>Customer: Status may be outdated, no fabricated first-load result
-    opt Connectivity returns
-    UI->>U: recover(target)
-    U->>U: refresh(target)
-    U-->>UI: Clear warning only after successful current information
-    UI-->>Customer: Current status, its next step and last successful check, warning cleared
-    end
-    end
-    end
+flowchart TD
+    Read["Open or refresh using the same private read as C1"] --> Result{"Read outcome"}
+    Result -->|"Current snapshot"| Current["Display status and matching guidance together and record the successful check time"]
+    Result -->|"Older response arrived late"| Ignore["Keep the newer display, its check time and freshness state"]
+    Result -->|"Invalid link"| Invalid["Show unavailable link and clear order details"]
+    Result -->|"Timeout or service failure"| Prior{"Previously displayed snapshot?"}
+    Prior -->|"Yes"| Stale["Keep last status, guidance and time together with a visible stale warning, including at Ready"]
+    Prior -->|"No"| Empty["Show updates unavailable with no status, pickup instruction or check time"]
+    Stale -->|"Next automatic check"| Read
+    Empty -->|"Next automatic check"| Read
+    Current -->|"While page stays open"| Read
+    Ignore -->|"Next automatic check"| Read
+    note1["A current read clears a stale warning. Reconnecting alone leaves it in place."]
+    note1 -.- Current
 ```
 
 ## C3-instructions
@@ -796,48 +754,15 @@ sequenceDiagram
 [Source](diagrams/C3-instructions.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
-sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as TrackingView
-    participant C as TrackingController
-    participant S as TrackingService
-    participant O as OrderStore
-    participant R as RestaurantStore
-    Customer->>UI: View order progress
-    UI->>C: getSummary(privateLink)
-    alt Connection and service available
-    C->>S: getSnapshot(privateLink)
-    S->>O: findByPrivateLink(privateLink)
-    alt Link unavailable
-    O-->>S: No accessible order
-    S-->>C: Generic unavailable result
-    C-->>UI: No order information
-    UI->>UI: showUnavailable()
-    UI-->>Customer: We couldn't open this tracking link, check the full saved link, no order details
-    else Valid associated order
-    O-->>S: Accepted order/status and cancellation reason if any
-    S->>R: readRestaurant()
-    R-->>S: Pickup instructions, location and contact
-    S->>S: collectionGuidance(order, restaurant)
-    alt Received or Preparing
-    S-->>C: Not ready for pickup
-    else Ready
-    S-->>C: Number, pickup instructions, pickup location and payment-at-collection
-    else Cancelled
-    S-->>C: Customer-visible reason and labeled contact
-    else Collected
-    S-->>C: Collected, no further pickup action
-    end
-    C-->>UI: Safe summary and matching guidance
-    UI->>UI: showInstructions(snapshot)
-    UI-->>Customer: Status-specific next step
-    end
-    else No response before timeout, or connection or service failure
-    UI-->>Customer: Updates are unavailable, no fabricated status, pickup guidance or last-checked time
-    end
-    Note over UI,S: Existing stale warning remains until a successful current read. No preparation ETA or extra notification requirement.
+flowchart LR
+    Snapshot["Public snapshot from C1"] --> State{"Status in this snapshot"}
+    State -->|"Received"| Received["Restaurant received the order. Wait for Ready."]
+    State -->|"Preparing"| Preparing["Kitchen is preparing the order. Wait for Ready."]
+    State -->|"Ready"| Ready["Collect at the pickup counter, show the order number and pay at collection."]
+    State -->|"Collected"| Collected["Handoff complete. No further pickup or payment instruction."]
+    State -->|"Cancelled"| Cancelled["Show the exact cancellation reason and labeled demo contact. No pickup or payment instruction."]
+    note1["C2 keeps this guidance paired with its status and marks cached guidance stale when updates fail."]
+    note1 -.- Snapshot
 ```
 
 ## S1-setup

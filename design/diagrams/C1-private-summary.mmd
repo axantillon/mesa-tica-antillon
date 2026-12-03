@@ -1,30 +1,19 @@
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
 sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as TrackingView
-    participant C as TrackingController
-    participant S as TrackingService
-    participant O as OrderStore
-    Customer->>UI: Open saved private link
-    UI->>C: getSummary(privateLink)
-    alt Connection and service available
-    C->>S: getSnapshot(privateLink)
-    S->>O: findByPrivateLink(privateLink)
-    alt Valid link
-    O-->>S: Associated accepted order
-    S-->>C: Public summary, excluding employee identities/access details
-    C-->>UI: Safe order snapshot
-    UI->>UI: showSummary(snapshot)
-    UI-->>Customer: Recognizable number, submission time, accepted items/total and status
-    else Missing or invalid link
-    O-->>S: No accessible order
-    S-->>C: Generic unavailable result, no order data
-    C-->>UI: Link guidance, no numeric lookup
-    UI->>UI: showUnavailable()
-    UI-->>Customer: We couldn't open this tracking link, check the full saved link, no order details
+    actor Holder as Customer with saved link
+    participant Page as Tracking page
+    participant App as Mesa Tica service
+    participant Orders as Accepted orders
+    Holder->>Page: Open private link
+    Page->>App: Read public summary using the link
+    App->>Orders: Find the order associated with this link
+    alt Valid link and associated order
+        Orders-->>App: Accepted number, time, lines, total, status and cancellation reason if applicable
+        App-->>Page: One public snapshot with guidance for that status (C3)
+        Page-->>Holder: Order details, current progress and next step
+    else Link missing or invalid
+        App-->>Page: Unavailable link, no order details
+        Page-->>Holder: Check the full saved link
+    else Read fails or times out
+        Page-->>Holder: Updates unavailable (C2)
     end
-    else No response before timeout, or connection or service failure
-    UI-->>Customer: Updates are unavailable, no fabricated status or last-checked time, not reported as an invalid link
-    end
-    Note over Customer,O: Possession grants read access to this order only, not staff operations. No customer login or app installation.
+    Note over Page,App: The link grants read access to one order. An order number alone grants none. Staff identities and actions are private.

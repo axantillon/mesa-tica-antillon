@@ -18,7 +18,7 @@ Show the restaurant name, opening state, local hours, collection/payment explana
 
 During service, the operator can use a documented operator-only command to mark an existing dish sold out or available again. The command identifies the dish, sets its availability and confirms the resulting state. The next menu read and checkout decision use the change. The setting survives an application restart. Orders accepted before the change keep their contents and status. This operation changes only availability and requires no menu editor.
 
-Customers may browse and prepare a cart while closed unless they have a pending checkout (A4). Show the next opening in the restaurant's local time and disable submission while closed. The authoritative acceptance decision is the restaurant's current time, including if the page was left open across closing. If no upcoming opening exists in the configured weekly schedule, say the restaurant is currently closed and direct customers to its contact information; do not invent a reopening time.
+Anyone can browse while closed. Customers can prepare a cart unless its checkout is pending (A4). Show the next opening in the restaurant's local time and disable submission while closed. The authoritative acceptance decision is the restaurant's current time, including if the page was left open across closing. If no upcoming opening exists in the configured weekly schedule, say the restaurant is currently closed and direct customers to its contact information; do not invent a reopening time.
 
 ## A2: Review the cart
 
@@ -80,7 +80,7 @@ A temporarily unavailable/stale detail view makes no claims that a change succee
 
 A saved private link opens only its associated order in a browser without signing in or installing an app. It can be reopened on another device by its holder. Anyone with that link can view that order: tell customers to keep it private. Order numbers identify pickup, but do not independently grant online access. Missing/invalid links disclose no order information and do not distinguish guessed order numbers. A timeout or service failure is an unavailable update, not evidence the link is invalid. No lost-link search or public order directory exists.
 
-Show accepted contents/total, order number, submission time and current status. Automatically update the open page and show the last successful check. Failed updates keep the last known status visible with an unmistakable warning that it may be out of date. When connectivity returns, obtain current information before clearing the warning. Stale Ready data carries the same warning. Once a newer status has been shown, an older response cannot change its instructions or last successful check time.
+Each successful private read supplies the accepted contents/total, order number, submission time, current status and matching guidance together. A customer must never see Collected alongside a Ready pickup instruction. Automatically update the open page and show the last successful check. Failed updates keep the last known status visible with an unmistakable warning that it may be out of date. When connectivity returns, obtain current information before clearing the warning. Stale Ready data carries the same warning. Once a newer status has been shown, an older response cannot change its instructions or last successful check time.
 
 | Status | Customer meaning / next step |
 |---|---|

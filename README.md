@@ -11,10 +11,8 @@ staff manage fulfillment, and customers follow their orders through private trac
 2. The [restaurant and menu](context/restaurant-and-menu.md) supplies hours, prices, and pickup
    information. The [audience profiles](context/audience.md) and [experience guide](context/experience.md)
    describe who uses the app and what each screen needs to communicate.
-3. Use the [traceability table](design/traceability.md) to find the acceptance IDs and sequence
-   diagram for a story. For an interrupted shift, see the [operator’s restart check](context/acceptance.md#interrupted-pickup-shift).
-   The [diagram gallery](design/diagram-gallery.md) shows the interactions, and the
-   [design guide](design/README.md) explains the responsibilities behind them.
+3. Read the [product concepts](design/diagram-gallery.md#02-product-concepts) and [order lifecycle](design/diagram-gallery.md#03-order-lifecycle) first. They define what a cart, submitted attempt and accepted ticket mean, who can act on them and when handoff is complete.
+4. Use the [traceability table](design/traceability.md) to find the relevant checks and diagrams for a feature. Checkout recovery and competing staff actions have detailed sequences because the order of decisions affects the outcome. The [design guide](design/README.md) explains those choices and links to the reference class model.
 
 Feature specifications and plans belong under `specs/`. The repository uses GitHub Spec Kit
 1.4.6 with its Codex integration and Bash scripts.

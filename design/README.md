@@ -4,7 +4,9 @@ The [product specification](../context/product-specification.md) defines the beh
 
 ## Reading the diagrams
 
-Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class reading views](class-views.md) for the detailed model. The `.mmd` files are the source for the rendered views.
+Start with the [product concepts](diagram-gallery.md#02-product-concepts) for the distinction between a cart, a submitted attempt and an accepted order. Read the [order lifecycle](diagram-gallery.md#03-order-lifecycle) for the meaning of each staff action and customer status.
+
+Use the [checkout sequence](diagram-gallery.md#a3-checkout), [recovery sequence](diagram-gallery.md#a4-submission-recovery) and [staff transition sequence](diagram-gallery.md#b3-transition) when the order of decisions matters. The [class reading views](class-views.md) document one possible division of those responsibilities. The [gallery](diagram-gallery.md) renders the source diagrams.
 
 ## Models and rationale
 
@@ -18,7 +20,7 @@ Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class 
 | `06-detailed-design.mmd` | Maps the reference design’s classes, operations and relationships to the interaction sequences. Shows where that design enforces staff access, records an accepted order and handles competing changes. |
 | `S1-setup.mmd` | Repeatable setup and staff provisioning without duplicate data, resets or discarded order history. |
 | `S2-service-recovery.mmd` | Operator checks during a shift interruption and the fulfillment and checkout evidence needed to resume on intact storage. |
-| `A1-menu.mmd` | Shows how the menu communicates opening hours and item availability so customers know what they can order now. |
+| `A1-menu.mmd` | Follows a dish from the operator’s availability change to a menu read or a checkout already in progress. Accepted tickets keep their contents. |
 | `A2-cart.mmd` | CustomerView and Cart edits, corrections and recalculation. Keeps cart convenience separate from authoritative acceptance. |
 | `A3-checkout.mmd` | Reviewed submission through controller, service, policy and stores. Validates current choices/hours and preserves exactly-one acceptance. |
 | `A4-submission-recovery.mmd` | Recovery of a missing confirmation and safe resubmission through the same acceptance contract. Reads accepted, definitively rejected or unresolved attempt outcomes, returns a recorded correction after reload and prevents accidental second orders. |
@@ -26,9 +28,9 @@ Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class 
 | `B1-queue.mmd` | Shows what an employee sees on sign-in, when the queue loses contact with the service, and when access expires. An empty queue and a failed refresh have different meanings during a shift. |
 | `B2-detail.mmd` | Staff read the item names, quantities and prices recorded at checkout. A later menu edit must leave the kitchen ticket and the amount owed at pickup intact. Returning to the queue preserves the chosen filter. |
 | `B3-transition.mmd` | Explicit action/cancellation, authorization, current-state/lifecycle checks and indivisible status/history change. Explains how stale actions are rejected without silently repeating them. |
-| `C1-private-summary.mmd` | Private-link lookup and safe summary projection. Separates customer read access from staff powers and employee information. |
-| `C2-tracking-refresh.mmd` | UpdateCoordinator and private reads with stale/recovery handling. Defines observable freshness without requiring polling or push. |
-| `C3-instructions.mmd` | Private order lookup plus restaurant content and status-specific guidance. Keeps readiness/cancellation meaning consistent. |
+| `C1-private-summary.mmd` | One private read returns the associated order’s public snapshot and matching guidance. Invalid links and temporary failures lead to distinct outcomes. |
+| `C2-tracking-refresh.mmd` | Shows which information survives a failed refresh, which response clears a stale warning, and why a late response cannot invite a second pickup. |
+| `C3-instructions.mmd` | Maps the status in a public snapshot to the next step at the counter. Status and guidance change together. |
 
 ## Reading the detailed interactions
 
