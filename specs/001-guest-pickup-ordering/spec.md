@@ -66,7 +66,7 @@ The guest needs a number to show at the counter and a private link to save befor
 
 ### Edge Cases
 
-- Recover an accepted attempt during service. Even if the visible selection has changed, recovery shows the original meal; any edits were never submitted as a new order. The kitchen still has one ticket. Then have the same guest deliberately review and place a fresh order for exactly the same meal. On acceptance the kitchen has two distinct pickup numbers, each appearing once. Each private link opens its corresponding order. The guest’s new submission is what distinguishes the second meal.
+- Recover a lost confirmation during service from the original pending basket. Recovery shows the accepted meal and clears the purchased basket. Only then does the guest start editing a new cart. Returning to the saved confirmation still shows the first meal, and the kitchen still has one ticket. Have the guest deliberately review and submit the same meal as a fresh order. On acceptance the kitchen has two distinct pickup numbers, each appearing once. Each private link opens its corresponding order. The guest’s new submission is what distinguishes the second meal.
 - If a price change, removal, closure or competing decision occurs during submission, resolve the original outcome before declaring rejection. Current hours or menu values cannot revise an earlier acceptance or reopen a definitive rejection.
 - Repeat the journey using keyboard alone and with a screen reader. On invalid quantity, lost confirmation, each recovery outcome, failed copy and stale return, ask the guest what happened and have them perform the next safe action. Verify they can identify the affected item or order, including when the appropriate action is to wait.
 
