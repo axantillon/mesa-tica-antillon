@@ -60,6 +60,7 @@ During posted hours, staff lose contact with the restaurant service. The operato
 - A check outside posted hours can verify existing fulfillment, private tracking and recovery of an accepted checkout. Verification of a distinct new acceptance must wait for configured open hours. With no weekly opening, show closed and the labeled demo contact and omit a reopening time.
 - A page left open across closing or a sold-out change uses the current hours and availability for a new checkout. An already accepted attempt still recovers its recorded ticket after either change.
 - Guest access, a private tracking link and ordinary fulfillment access alone grant no availability-command authority. An unauthorized attempt leaves the dish and existing tickets intact.
+- If staff report that a meal was handed over but the ticket is recorded as Cancelled, the operator reconciles the pickup number, the employee’s account of handoff and the recorded history with staff. The ticket stays Cancelled and its history is preserved. No second handoff or payment is due. [Staff handoff exception](../002-staff-fulfillment/spec.md#user-story-2--prepare-and-hand-over-the-accepted-meal-priority-p1)
 - A working listener, cached guest status or previously loaded queue cannot confirm current ordering or fulfillment. During a failed check, the operator can identify the next observation needed without replaying an uncertain staff change.
 
 ## Requirements
