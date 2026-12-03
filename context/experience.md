@@ -4,13 +4,14 @@ This document defines information, actions and outcome clarity, not a visual lay
 
 ## Menu and cart - Maya
 
-Make restaurant identity, opening state, pickup/payment policy and prices understandable before ordering. Keep cart access and its total easy to find. Each dish exposes name, description, price and an Add action only when available. Unavailable dishes remain identifiable. Customers can prepare a cart while closed, but the disabled submission action explains when ordering resumes.
+Make restaurant identity, opening state, pickup/payment policy and prices understandable before ordering. Keep cart access and its total easy to find. Each dish exposes name, description, price and an Add action only when available. Unavailable dishes remain identifiable. Customers can prepare a cart while closed. The menu explains the closure and checkout stays disabled.
 
 Cart rows show item, price, quantity, subtotal and explicit Remove. Display the exact total without invented fees. Submission is an explicit “Place pickup order” action after review. Prevent repeated taps from looking like separate new orders. An empty cart says “Your cart is empty” and guides the customer back to the menu.
 
 | State | Message meaning and available action |
 |---|---|
-| Closed | “Ordering is closed. Opens [weekday/date, local time].” Browsing/cart editing allowed; placing an order unavailable. |
+| Closed, next opening scheduled | “Ordering is closed. Opens [weekday/date, local time].” Browsing and cart editing remain available. |
+| Closed, no upcoming opening | Show that ordering is closed and display the contact labeled “Demo contact — not monitored.” Omit the reopening time. Browsing and cart editing remain available. |
 | Invalid quantity | “Enter a whole number greater than zero.” Keep the correction near the affected item; do not silently remove it. |
 | Price changed | “[Dish] is now [price]. Review your updated total before placing the order.” Require review and explicit submission. |
 | Item unavailable | “[Dish] is no longer available. Remove it or choose another item.” Keep the rest of the cart. |

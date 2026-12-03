@@ -4,7 +4,7 @@
 
 | ID | Story | Required outcome |
 |---|---|---|
-| A1 | As a customer, I want to browse dishes and prices so I can choose a meal within my budget. | Names, descriptions, prices, availability and opening state are clear. Unavailable dishes cannot be added; closed ordering explains the next opening. |
+| A1 | As a customer, I want to browse dishes and prices so I can choose a meal within my budget. | Names, descriptions, prices, availability and opening state are clear. Unavailable dishes cannot be added; closed ordering shows the next opening when scheduled or the labeled demo contact when none is scheduled. |
 | A2 | As a customer, I want to review and edit my cart so it contains the items and quantities I intend to buy. | Positive whole-number quantities, explicit removal, corrected invalid input and recalculated total. |
 | A3 | As a customer, I want to place my reviewed pickup order so the restaurant can prepare the meal I chose. | Current prices/availability and opening time are checked. Corrections retain the cart. One accepted submission creates one Received order with its accepted contents, number and private tracking link. |
 | A4 | As a customer, I want to recover an order attempt when confirmation is missing so I do not accidentally place a second order. | Check or safely retry the same attempt, recover its original acceptance even after closing, distinguish rejection from an unknown outcome and never create a duplicate. |
