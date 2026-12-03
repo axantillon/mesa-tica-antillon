@@ -1,6 +1,6 @@
 # Mesa Tica Constitution
 
-**Draft for review.** During a pickup shift, a guest needs to know what the restaurant
+During a pickup shift, a guest needs to know what the restaurant
 accepted, an employee needs to know which meal to hand over, and an operator needs to
 know whether ordering and fulfillment can continue.
 
@@ -80,4 +80,4 @@ when relevant. The maintainer records approval, the amendment date and the new v
 Use a major version for incompatible changes or removals, a minor version for new or
 materially expanded guidance, and a patch for clarifications that preserve the obligation.
 
-**Version** 1.0.0-draft.8 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+**Version** 1.0.0 | **Ratified** 2026-12-02 | **Last amended** 2026-12-02
