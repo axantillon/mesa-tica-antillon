@@ -18,7 +18,7 @@
 - [x] Success criteria specify observable results, with timing, workload and participant conditions for the proposed benchmarks.
 - [x] Success can be evaluated independently of the implementation.
 - [x] Acceptance scenarios cover C1, C2, C3, guest access under ACCESS and the tracking journey under EXPERIENCE.
-- [x] Edge cases include stale Ready, final-state reopening, a delayed Ready result after Collected, a change of link and an unconfirmed cancellation reason.
+- [x] Edge cases include stale Ready, final-state reopening, a delayed Ready result after Collected, a switch to a different order whose first check fails and an unconfirmed cancellation reason.
 - [x] Scope begins at opening the saved link and is limited to reading one order and deciding what to do.
 - [x] Assumptions identify the source of the accepted meal, private link, staff status, confirmed reason and restaurant instructions.
 

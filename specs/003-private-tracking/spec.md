@@ -13,7 +13,7 @@ Helen opens her saved link on another phone. She can tell which meal the restaur
 
 **Why this priority matters.** Every pickup decision depends on recognizing the right ticket and seeing only the information its holder may read.
 
-**Independent test.** Use two accepted orders with similar meals and distinct links and numbers. Compare what each link shows in a browser that has never placed either order.
+**Independent test.** Use two accepted orders with similar meals and distinct links and numbers. In a browser that placed neither order, compare each link’s summary with its guest confirmation.
 
 1. **Given** Helen ordered two Chicken casados at ₡4,500 each and one Iced tea at ₡1,000, **when** she opens her link, **then** she sees her original number, restaurant-local submission time, both quantities and unit prices, subtotals of ₡9,000 and ₡1,000, and the ₡10,000 total. She sees the recorded status with its matching guidance. Repricing or removing a dish after acceptance leaves this summary intact.
 2. **Given** someone holds Helen’s link, **when** they open it on another device, including after collection or cancellation, **then** they can read this same order without an account, installation or access to the original browser. The page explains that anyone with the link can view this order and that the holder should keep it private.
@@ -56,7 +56,7 @@ Helen needs an answer she can act on, including when she reads the page with a s
 
 ### Edge Cases
 
-- A guest opens a different saved link while an earlier check is pending. A late result for the previous link cannot disclose that meal or change the new page’s guidance, check time or warning.
+- A guest moves from order A’s tracking page to order B’s saved link. From the switch onward, only B’s information may be shown or announced. If B’s first check times out, it has no confirmed status or check time. A’s previously displayed summary and any late result for A must stay off B’s page.
 - Staff can finish an order after closing. The saved link continues to show the recorded state after closing and after a service restart with the order data intact.
 - A cancellation draft exists while the order is Preparing. The guest sees Preparing and the instruction to wait. Only a recorded cancellation exposes its reason, together with Cancelled guidance.
 
@@ -79,7 +79,7 @@ Helen needs an answer she can act on, including when she reads the page with a s
 
 - **Accepted order.** One guest meal with a stable pickup number, submission time, accepted lines and total. It has one recorded fulfillment status and, if cancelled, one confirmed customer-facing reason.
 - **Private tracking link.** The saved address that authorizes reading this order’s guest summary. The pickup number is the identifier staff match at the counter.
-- **Last successful check.** The time the guest’s page last confirmed current information for this order. Its status and guidance stay paired with that time until another current check succeeds or the link is determined to be invalid.
+- **Last successful check.** The time the guest’s page last confirmed current information for the order at the open link.
 
 ## Success Criteria
 
