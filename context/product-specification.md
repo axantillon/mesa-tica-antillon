@@ -108,8 +108,8 @@ Validate incoming request representation and values before performing a business
 
 Keep request errors, business corrections, access denial, stale-action conflict and temporary service failure distinguishable. Do not expose exception traces, credentials, private links or staff identities in public errors. A connection failure does not establish whether a submitted write committed; preserve the A4/B3 recovery contracts.
 
-## Implementation freedom and completion
+## End-to-end operation
 
-Use the inherited diagrams when planning a feature to identify required behavior, including failure and recovery cases. The Spec Kit plan may retain or change the component structure. Explain how the chosen design preserves the applicable product rules and acceptance criteria. For example, concurrent retries of one accepted checkout must resolve to the same order regardless of which component handles the retry.
+A guest can place an order, staff can advance it through collection, and the guest can follow its progress. Concurrent retries of one accepted checkout resolve to the same order. These guarantees apply across component structures. The [acceptance criteria](acceptance.md) cover the complete workflow and its failure cases.
 
-Deliver the end-to-end product, not a static mockup or fabricated order workflow. Verify against `acceptance.md`, document actual setup and deployment steps, and distinguish measured outcomes from targets. Local operation must not require an existing hosted account, external-service credential or purchased asset. Deployment documentation can describe account-dependent steps separately.
+Local setup runs without a hosted account, external-service credentials, or purchased assets. Setup and deployment instructions document the actual configuration, including any steps that require a hosting account.

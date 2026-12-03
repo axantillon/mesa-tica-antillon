@@ -4,7 +4,7 @@ These diagrams record the design developed in Project 2. Use them as inputs to P
 
 ## Reading the diagrams
 
-Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class reading views](class-views.md) for the detailed model. Raw `.mmd` files are canonical. The Markdown pages mirror them for browser review; implementation can read the sources without rereading duplicate views.
+Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class reading views](class-views.md) for the detailed model. The `.mmd` files are the source for the rendered views.
 
 ## Models and rationale
 
@@ -41,7 +41,7 @@ Runtime address, port, durable storage and HTTPS session settings are configurat
 
 The browser/backend boundary separates user interaction from authoritative acceptance and authorization. Views are not trusted sources of price, permission or order state. AccessService guards every staff read and write. Private links grant read access to one order, and public summaries exclude staff identity/access information.
 
-CheckoutService owns acceptance orchestration and useful corrections; OrderStore's acceptOnce contract is the decisive indivisible acceptance boundary. An already accepted scoped submission returns the same confirmation before new-order checks. New acceptance uses current opening/menu information, preserves accepted values and creates exactly one order. Early rejection checks resolve racing acceptance before claiming failure. The attempt is bound to the reviewed selection; a definitive rejection closes it, while an unknown outcome can still be recovered. Recovery reads the durable attempt outcome through readAttemptOutcome: accepted returns confirmation, closed returns its recorded correction, absent/pending remains unresolved. The agent chooses the storage/concurrency mechanism that enforces this contract.
+CheckoutService owns acceptance orchestration and useful corrections; OrderStore's acceptOnce contract is the decisive indivisible acceptance boundary. An already accepted scoped submission returns the same confirmation before new-order checks. New acceptance uses current opening/menu information, preserves accepted values and creates exactly one order. Early rejection checks resolve racing acceptance before claiming failure. The attempt is bound to the reviewed selection; a definitive rejection closes it, while an unknown outcome can still be recovered. Recovery reads the durable attempt outcome through readAttemptOutcome: accepted returns confirmation, closed returns its recorded correction, absent/pending remains unresolved.
 
 OrderService owns status-change orchestration and OrderLifecycle defines legal changes. The final changeIfCurrent contract, which may be realized by a store operation plus service checks inside the same indivisible transaction, checks the observed revision and transition again at the change boundary and records the status plus employee/time history together. The view fixes the observed revision when the employee chooses an action; background refresh cannot silently replace it. Earlier reads are not a substitute for the final guarantee. Missing orders, stale changes, invalid actions and successful writes are distinct outcomes.
 

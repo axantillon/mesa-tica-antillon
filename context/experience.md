@@ -1,6 +1,6 @@
 # Product experience and wording
 
-This document defines information, actions and outcome clarity, not a visual layout, component library or technical navigation scheme. The agent chooses visual design and implementation. Example wording may be polished while preserving its meaning.
+Each screen must convey the information and actions described below. Layout, navigation, and visual styling are flexible. The example messages illustrate what customers and staff need to understand.
 
 ## Menu and cart - Maya
 
