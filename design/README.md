@@ -14,7 +14,7 @@ Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class 
 | `02-product-concepts.mmd` | Business vocabulary and relationships. Distinguishes editable cart choices from immutable accepted contents. Supporting conceptual model, not the detailed software design. |
 | `03-order-lifecycle.mmd` | Legal progress, cancellation and terminal states. Gives staff and tracking one consistent lifecycle. |
 | `04-product-rules.mmd` | Duplicate prevention, correction, stale information, private access and conflicting actions. Highlights guarantees shared across journeys. |
-| `05-logical-architecture.mmd` | Browser UI, web backend/page delivery, controllers, access checks, services, policies, persistence handlers and durable information. Identifies runtime boundaries without choosing a framework, vendor or separately deployed services. |
+| `05-logical-architecture.mmd` | The browser connects to one Railway application service with one attached persistent volume. The boxes inside the service show how the reference design divides its work, including staff access checks and order persistence. |
 | `06-detailed-design.mmd` | Detailed UI/controller/service/policy/storage responsibilities, entity/value information, operations and multiplicities. Establishes implementable contracts for the sequences, including staff access, durable acceptance and concurrent changes. |
 | `S1-setup.mmd` | Repeatable setup and staff provisioning without duplicate data, resets or discarded order history. |
 | `S2-service-recovery.mmd` | Operator checks during a shift interruption and the fulfillment and checkout evidence needed to resume on intact storage. |

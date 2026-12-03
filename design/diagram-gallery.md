@@ -156,7 +156,7 @@ flowchart TB
         Staff --> Updates
         Tracking --> Updates
     end
-    subgraph Backend["Web backend runtime"]
+    subgraph Backend["One Railway application service"]
         Delivery["Page and asset delivery"]
         AControllers["A · MenuController / OrderController"]
         BControllers["B · AuthController / StaffOrderController"]
@@ -167,6 +167,8 @@ flowchart TB
         CService["C · TrackingService"]
         Policies["OpeningPolicy / OrderLifecycle<br/>Business decisions"]
         Stores["Data layer · MenuStore / RestaurantStore<br/>OrderStore / IdentityStore"]
+        Setup["SetupRunner<br/>Repeatable setup and staff provisioning"]
+        Boundary["Request boundaries<br/>Validate representation and values, preserve access checks,<br/>distinguish client errors from service failure"]
         AControllers --> AServices
         BControllers --> Access
         BControllers --> BService
@@ -178,8 +180,7 @@ flowchart TB
         CService --> Stores
         Access --> Stores
     end
-    Durable[("Durable data<br/>Restaurant and menu, accepted orders and lines,<br/>submissions, status history and staff access")]
-    Setup["SetupRunner<br/>Repeatable setup and staff provisioning"]
+    Durable[("One attached persistent volume<br/>Restaurant and menu, accepted orders and lines,<br/>submissions, status history and staff access")]
     Browser -->|"Pages and assets"| Delivery
     Customer -->|"Browse, submit and recover"| AControllers
     Staff -->|"Sign in, inspect and change status"| BControllers
@@ -188,7 +189,6 @@ flowchart TB
     Updates -->|"Current private snapshot"| CController
     Stores --> Durable
     Setup --> Stores
-    Boundary["Request boundaries<br/>Validate representation and values, preserve access checks,<br/>distinguish client errors from service failure"]
     Boundary -.-> AControllers
     Boundary -.-> BControllers
     Boundary -.-> CController
