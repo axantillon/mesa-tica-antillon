@@ -12,7 +12,9 @@ sequenceDiagram
     alt No saved attempt
     UI-->>Customer: No recovery promised, saved tracking link still works
     else Pending attempt found
-    UI-->>Customer: Outcome uncertain, recover this attempt before a new order
+    UI-->>Customer: Show read-only submitted lines, quantities and reviewed total
+    Note over Customer,Cart: Browsing remains available. Adds, edits, removals and a second checkout stay unavailable until resolution, including after reload or closing.
+    Note over Customer,UI: Check order only reads the outcome. Retry safely may also be chosen directly and uses the same attempt and selection.
     Customer->>UI: Check order
     UI->>C: recover(context, attempt)
     C->>S: recover(context, attempt)
@@ -29,7 +31,7 @@ sequenceDiagram
     C-->>UI: Correction, not an uncertain outcome
     UI->>UI: clearPending()
     UI->>Cart: applyCorrection(correction)
-    UI-->>Customer: Keep cart, explain correction, deliberate corrected submit starts a new attempt
+    UI-->>Customer: Restore cart editing, explain correction, deliberate submit starts a new attempt
     else Acceptance not established
     O-->>S: No accepted record, outcome remains uncertain
     S-->>C: Unresolved
@@ -48,7 +50,7 @@ sequenceDiagram
     C-->>UI: Correction
     UI->>UI: clearPending()
     UI->>Cart: applyCorrection(correction)
-    UI-->>Customer: Keep cart and explain the correction
+    UI-->>Customer: Restore cart editing and explain the correction
     else Still unresolved or response unavailable
     UI-->>Customer: Remain uncertain and retain the pending attempt
     end

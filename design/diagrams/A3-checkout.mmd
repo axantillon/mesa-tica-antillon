@@ -12,12 +12,11 @@ sequenceDiagram
     participant P as OpeningPolicy
     Customer->>UI: Place reviewed pickup order
     UI->>UI: reviewAndSubmit()
-    alt New submission
+    break Attempt already pending
+    UI-->>Customer: Show the read-only submitted basket and A4 recovery actions
+    end
     UI->>UI: beginAttempt()
     UI->>UI: savePending()
-    else Attempt pending
-    UI->>UI: recoverPending()
-    end
     Note over UI: Save this attempt and its reviewed selection for same-browser recovery. Do not submit a different selection under it.
     UI->>C: submit(context, attempt, selection)
     C->>S: accept(context, attempt, selection)

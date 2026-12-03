@@ -23,6 +23,10 @@ classDiagram
         quantity
         reviewedPrice
     }
+    class CheckoutAttempt {
+        reviewedSelection
+        outcome
+    }
     class Order {
         uniqueNumber
         submissionTime
@@ -51,9 +55,10 @@ classDiagram
     Restaurant "1" --> "0..*" MenuItem : offers
     Cart "1" --> "0..*" CartItem : contains
     CartItem --> MenuItem : selects
-    Cart --> Order : accepted submission creates
+    Cart --> CheckoutAttempt : submits reviewed selection
+    CheckoutAttempt "1" --> "0..1" Order : yields on acceptance
     Order "1" --> "1..*" OrderedItem : preserves
     Order "1" --> "0..*" StatusChange : records staff changes
     Employee "1" --> "0..*" StatusChange : performs
-    note for Order "Conceptual product information. Detailed software responsibilities are<br/>defined in the logical design, with concrete representation chosen during<br/>implementation."
+    note for CheckoutAttempt "While the outcome is uncertain, the reviewed basket is read-only.<br/>Retry the same attempt. A known rejection restores cart editing."
     note for OrderedItem "Accepted names and prices remain unchanged when the menu changes."

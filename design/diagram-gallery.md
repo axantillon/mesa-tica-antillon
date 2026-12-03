@@ -10,7 +10,7 @@ This page renders the canonical Mermaid sources for review. The `.mmd` files rem
 flowchart LR
     Customer["Guest customer: Maya / Helen"]
     Staff["Authorized employee: Luis"]
-    Setup["Restaurant setup: menu, hours and staff access"]
+    Setup["Restaurant operator: setup and dish availability"]
     Physical["Cooking, handoff and payment outside the app"]
     subgraph Product["Mesa Tica pickup ordering"]
         Ordering["A · Customer ordering<br/>Browse, edit cart and place order<br/>A1–A5"]
@@ -20,7 +20,8 @@ flowchart LR
     Customer --> Ordering
     Customer --> Tracking
     Staff --> Operations
-    Setup --> Product
+    Setup -->|"Configure restaurant and staff"| Product
+    Setup -->|"Mark dish sold out or available"| Ordering
     Ordering -->|"Accepted order"| Operations
     Operations -->|"Current status"| Tracking
     Staff -.-> Physical
@@ -57,6 +58,10 @@ classDiagram
         quantity
         reviewedPrice
     }
+    class CheckoutAttempt {
+        reviewedSelection
+        outcome
+    }
     class Order {
         uniqueNumber
         submissionTime
@@ -85,11 +90,12 @@ classDiagram
     Restaurant "1" --> "0..*" MenuItem : offers
     Cart "1" --> "0..*" CartItem : contains
     CartItem --> MenuItem : selects
-    Cart --> Order : accepted submission creates
+    Cart --> CheckoutAttempt : submits reviewed selection
+    CheckoutAttempt "1" --> "0..1" Order : yields on acceptance
     Order "1" --> "1..*" OrderedItem : preserves
     Order "1" --> "0..*" StatusChange : records staff changes
     Employee "1" --> "0..*" StatusChange : performs
-    note for Order "Conceptual product information. Detailed software responsibilities are<br/>defined in the logical design, with concrete representation chosen during<br/>implementation."
+    note for CheckoutAttempt "While the outcome is uncertain, the reviewed basket is read-only.<br/>Retry the same attempt. A known rejection restores cart editing."
     note for OrderedItem "Accepted names and prices remain unchanged when the menu changes."
 ```
 
@@ -131,8 +137,8 @@ flowchart TB
     Check -->|"Valid new submission"| Accept["Accept exactly one Received order; preserve contents/total; provide number and private link"]
     Missing["Confirmation missing"] --> CheckAttempt{"Check the original attempt"}
     CheckAttempt -->|"Accepted"| Found["Show the original order and its current status, even after closing"]
-    CheckAttempt -->|"Definitively rejected"| Rejected["Show the recorded correction and keep the cart"]
-    CheckAttempt -->|"Pending, absent, or check unavailable"| Pending["Explain uncertainty and retain the reviewed selection"]
+    CheckAttempt -->|"Definitively rejected"| Rejected["Show the recorded correction and restore cart editing"]
+    CheckAttempt -->|"Pending, absent, or check unavailable"| Pending["Show the pending basket read-only and keep recovery available"]
     Pending -->|"Customer retries safely"| Retry["Submit the same attempt under A3 rules"]
     Retry -->|"Response lost"| CheckAttempt
     Retry -->|"Acceptance known"| Found
@@ -199,41 +205,32 @@ flowchart TB
 [Source](diagrams/A1-menu.mmd)
 
 ```mermaid
-%%{init: {"sequence": {"wrap": true, "width": 200, "actorMargin": 35}}}%%
 sequenceDiagram
-    autonumber
-    actor Customer
-    participant UI as CustomerView
-    participant C as MenuController
-    participant S as MenuService
-    participant M as MenuStore
-    participant R as RestaurantStore
-    participant P as OpeningPolicy
-    Customer->>UI: Open menu
-    UI->>C: getMenu(context)
-    C->>S: getMenu(now)
-    S->>M: readCurrentMenu()
-    M-->>S: Dish names, descriptions, prices and availability
-    S->>R: readRestaurant()
-    R-->>S: Hours, timezone and pickup information
-    S->>P: isOpen(restaurant, now) and nextOpening(restaurant, now)
-    P-->>S: Opening state and next opening if any
-    S-->>C: Menu presentation
-    C-->>UI: Menu and opening information
-    UI-->>Customer: Browse grouped dishes and prices
-    alt Dish available
-    Customer->>UI: Add dish
-    UI->>UI: Increase cart quantity
-    else Dish unavailable
-    UI-->>Customer: Explain unavailable, no addition
+    actor Operator
+    actor Guest
+    participant Menu as Restaurant menu
+    participant Checkout
+    opt Availability changes during the shift
+        Operator->>Menu: Set an existing dish to sold out or available using the operator command
+        Menu-->>Operator: Confirm dish and resulting availability
     end
-    opt Restaurant closed
-    alt Next opening known
-    UI-->>Customer: Cart editable, disabled button shows next local opening
-    else No upcoming opening
-    UI-->>Customer: Cart editable, ordering closed, show contact
+    Guest->>Menu: Open or refresh menu
+    Menu-->>Guest: Dishes, prices, current availability and local opening state
+    alt Open
+        Guest->>Checkout: Submit the reviewed basket
+        Checkout->>Menu: Check current availability, prices and hours at acceptance
+        alt Dish sold out since review
+            Checkout-->>Guest: Identify the affected dish, retain cart, create no order
+        else Reviewed selection still valid
+            Checkout-->>Guest: Accept under A3
+        end
+    else Closed with next opening
+        Menu-->>Guest: Show next local opening and disable new checkout
+    else Empty weekly schedule
+        Menu-->>Guest: Show closed and labeled demo contact, omit reopening time
     end
-    end
+    Note over Guest,Menu: Sold-out dishes remain visible with Add unavailable. While closed an ordinary cart stays editable. A pending submission follows A4.
+    Note over Menu,Checkout: Availability changes affect future acceptance. An existing ticket keeps its accepted items, price and status.
 ```
 
 ## A2-cart
@@ -248,6 +245,9 @@ sequenceDiagram
     participant UI as CustomerView
     participant Cart as Cart
     Customer->>UI: Review or edit cart
+    break Checkout pending
+    UI-->>Customer: Show read-only submitted basket, Check order and Retry safely under A4
+    end
     alt Valid positive whole-number quantity
     UI->>Cart: changeQuantity(item, quantity)
     else Invalid quantity
@@ -284,12 +284,11 @@ sequenceDiagram
     participant P as OpeningPolicy
     Customer->>UI: Place reviewed pickup order
     UI->>UI: reviewAndSubmit()
-    alt New submission
+    break Attempt already pending
+    UI-->>Customer: Show the read-only submitted basket and A4 recovery actions
+    end
     UI->>UI: beginAttempt()
     UI->>UI: savePending()
-    else Attempt pending
-    UI->>UI: recoverPending()
-    end
     Note over UI: Save this attempt and its reviewed selection for same-browser recovery. Do not submit a different selection under it.
     UI->>C: submit(context, attempt, selection)
     C->>S: accept(context, attempt, selection)
@@ -355,7 +354,9 @@ sequenceDiagram
     alt No saved attempt
     UI-->>Customer: No recovery promised, saved tracking link still works
     else Pending attempt found
-    UI-->>Customer: Outcome uncertain, recover this attempt before a new order
+    UI-->>Customer: Show read-only submitted lines, quantities and reviewed total
+    Note over Customer,Cart: Browsing remains available. Adds, edits, removals and a second checkout stay unavailable until resolution, including after reload or closing.
+    Note over Customer,UI: Check order only reads the outcome. Retry safely may also be chosen directly and uses the same attempt and selection.
     Customer->>UI: Check order
     UI->>C: recover(context, attempt)
     C->>S: recover(context, attempt)
@@ -372,7 +373,7 @@ sequenceDiagram
     C-->>UI: Correction, not an uncertain outcome
     UI->>UI: clearPending()
     UI->>Cart: applyCorrection(correction)
-    UI-->>Customer: Keep cart, explain correction, deliberate corrected submit starts a new attempt
+    UI-->>Customer: Restore cart editing, explain correction, deliberate submit starts a new attempt
     else Acceptance not established
     O-->>S: No accepted record, outcome remains uncertain
     S-->>C: Unresolved
@@ -391,7 +392,7 @@ sequenceDiagram
     C-->>UI: Correction
     UI->>UI: clearPending()
     UI->>Cart: applyCorrection(correction)
-    UI-->>Customer: Keep cart and explain the correction
+    UI-->>Customer: Restore cart editing and explain the correction
     else Still unresolved or response unavailable
     UI-->>Customer: Remain uncertain and retain the pending attempt
     end
@@ -567,7 +568,8 @@ sequenceDiagram
     participant S as OrderService
     participant O as OrderStore
     participant L as OrderLifecycle
-    Employee->>UI: Open order
+    Employee->>UI: Open a ticket from the queue
+    Note over Employee,UI: At pickup, match the number shown by the customer.
     UI->>U: observe(target, view)
     loop Automatic refresh while detail open
     U->>U: refresh(target)
@@ -613,6 +615,9 @@ sequenceDiagram
     end
     end
     Note over UI,O: Never reconstruct accepted names/prices from today's menu. Detail updates use the same authorized refresh path and retain draft input. observedRevision advances to the revision of each newer detail shown, unless an action is in progress under B3. A response older than the detail shown is ignored.
+    opt Ready ticket at handoff
+    Employee->>UI: Verify accepted items against pickup number, then mark Collected under B3 after handoff
+    end
     Employee->>UI: Return to queue
     UI->>U: stop(target)
     UI-->>Employee: Previous selected filter

@@ -4,8 +4,8 @@ flowchart TB
     Check -->|"Valid new submission"| Accept["Accept exactly one Received order; preserve contents/total; provide number and private link"]
     Missing["Confirmation missing"] --> CheckAttempt{"Check the original attempt"}
     CheckAttempt -->|"Accepted"| Found["Show the original order and its current status, even after closing"]
-    CheckAttempt -->|"Definitively rejected"| Rejected["Show the recorded correction and keep the cart"]
-    CheckAttempt -->|"Pending, absent, or check unavailable"| Pending["Explain uncertainty and retain the reviewed selection"]
+    CheckAttempt -->|"Definitively rejected"| Rejected["Show the recorded correction and restore cart editing"]
+    CheckAttempt -->|"Pending, absent, or check unavailable"| Pending["Show the pending basket read-only and keep recovery available"]
     Pending -->|"Customer retries safely"| Retry["Submit the same attempt under A3 rules"]
     Retry -->|"Response lost"| CheckAttempt
     Retry -->|"Acceptance known"| Found

@@ -15,7 +15,7 @@ This document supplies fictional sample restaurant content. Do not present it as
 
 ## Menu
 
-Prices below are colones. Menu codes are editorial labels. Images are not required and no image assets are supplied. Availability is a simple ordering flag, not a numeric stock count. Do not infer health, allergy or dietary safety claims from dish names/descriptions.
+Prices below are colones. Menu codes are editorial labels. Images are not required and no image assets are supplied. Availability is a per-dish ordering flag. During a shift the operator can set it to sold out or available again using the documented availability command. Setting it twice to the same value leaves it in that state. Do not infer health, allergy or dietary safety claims from dish names/descriptions.
 
 | Code | Group | Dish | Description | Price (CRC) | Availability |
 |---|---|---|---|---:|---|
