@@ -1,10 +1,8 @@
 <!--
 Sync Impact Report
-Version change: unversioned scaffold → 1.0.0-draft.1 (first proposal).
-Added principles: I. Honor the reviewed order; II. Recover from the recorded outcome;
-III. Limit access to the task; IV. Make the next action understandable.
-Added sections: Shift continuity; Evidence for feature review; Governance.
-Removed sections: none.
+Version change: 1.0.0-draft.1 → 1.0.0-draft.2.
+Revised principle I: Honor the reviewed order → Honor accepted work.
+The checkout and staff-transition rules remain in the product specification.
 Deferred: record RATIFICATION_DATE upon adoption.
 -->
 
@@ -16,24 +14,16 @@ know whether ordering and fulfillment can continue.
 
 ## Core Principles
 
-### I. Honor the reviewed order
+### I. Honor accepted work
 
-A customer MUST be able to review the items, quantities, total and payment-at-collection
-terms before committing. Acceptance MUST use current prices, availability and
-restaurant-local opening hours. A change that affects the reviewed basket requires an
-explanation and a new deliberate submission. Each accepted attempt produces exactly one
-ticket. Its number, accepted contents and prices remain stable through menu changes and
-closing. Staff can finish that ticket after closing.
+When Mesa Tica confirms an order or a staff action, it MUST preserve what the person
+reviewed and what the restaurant accepted. If the terms or order state have changed
+in a way that affects the decision, show the change and ask the person to decide again.
+Later changes may advance the ticket while preserving its accepted contents and history.
 
-Each staff change MUST follow the order lifecycle and apply to the revision the employee
-acted on. Record the employee and time for each accepted change. Collection records an
-actual handoff. Cancellation requires a reason visible to the customer and deliberate
-confirmation. Both outcomes are final.
-
-**Review example.** Mark a dish sold out while one ticket is in preparation and another
-customer has the dish in checkout. The kitchen can finish the accepted ticket at its
-original price. The second customer sees which dish needs attention, keeps their
-selection and incurs no order from that submission.
+**Review example.** A customer orders two casados at ₡4,500 each. The menu price rises
+before an employee marks the ticket Ready. The kitchen ticket and customer summary still
+show two casados totaling ₡9,000. Staff history shows who marked it Ready and when.
 
 ### II. Recover from the recorded outcome
 
@@ -133,4 +123,4 @@ preserved. Record project approval, the amendment date and the new version. Use 
 version for incompatible changes or removals, a minor version for new or materially
 expanded guidance, and a patch for clarifications that preserve the obligation.
 
-**Version** 1.0.0-draft.1 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+**Version** 1.0.0-draft.2 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
