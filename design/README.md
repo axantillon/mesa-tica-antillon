@@ -17,6 +17,7 @@ Use the [diagram gallery](diagram-gallery.md) for rendered views and the [class 
 | `05-logical-architecture.mmd` | Browser UI, web backend/page delivery, controllers, access checks, services, policies, persistence handlers and durable information. Identifies runtime boundaries without choosing a framework, vendor or separately deployed services. |
 | `06-detailed-design.mmd` | Detailed UI/controller/service/policy/storage responsibilities, entity/value information, operations and multiplicities. Establishes implementable contracts for the sequences, including staff access, durable acceptance and concurrent changes. |
 | `S1-setup.mmd` | Repeatable setup and staff provisioning without duplicate data, resets or discarded order history. |
+| `S2-service-recovery.mmd` | Operator checks during a shift interruption and the fulfillment and checkout evidence needed to resume on intact storage. |
 | `A1-menu.mmd` | CustomerView -> MenuController -> MenuService -> menu/configuration storage and OpeningPolicy. Makes closed/unavailable behavior part of the menu presentation. |
 | `A2-cart.mmd` | CustomerView and Cart edits, corrections and recalculation. Keeps cart convenience separate from authoritative acceptance. |
 | `A3-checkout.mmd` | Reviewed submission through controller, service, policy and stores. Validates current choices/hours and preserves exactly-one acceptance. |

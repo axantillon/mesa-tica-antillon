@@ -862,3 +862,25 @@ sequenceDiagram
     Note over Operator,Run: Choose address, port, durable storage and HTTPS session settings without source edits. Local run needs no hosted account. Verify restart with configured storage, a listener check is not live deployment.
     Note over Operator,I: Initial setup creates no customer orders. Repeated setup preserves orders and history. Use isolated test data to exercise open, closed and changed-menu cases. Normal ordering always applies configured hours.
 ```
+
+## S2-service-recovery
+
+[Source](diagrams/S2-service-recovery.mmd)
+
+```mermaid
+flowchart TD
+    Report["Ordering appears unavailable"] --> Hours{"Within posted ordering hours?"}
+    Hours -->|"No"| Closed["New orders are closed as scheduled. Staff may finish accepted orders."]
+    Hours -->|"Yes"| Check["Follow the documented ordering check"]
+    Check -->|"Outage confirmed"| Restart["Restore service using the same durable storage"]
+    Check -->|"Result inconclusive"| Uncertain["Keep availability unconfirmed and repeat the check"]
+    Uncertain --> Check
+    Check -->|"Ordering works"| Available["Ordering is available"]
+    Restart --> Ticket["Reconcile an existing active ticket, its accepted total and staff history"]
+    Ticket --> Fulfill["Verify staff can advance the ticket and its original private link shows the change"]
+    Fulfill --> Checkout["Verify a distinct checkout reaches the staff queue exactly once"]
+    Checkout -->|"Verified"| Resumed["Confirm the shift can resume"]
+    Ticket -->|"Ticket or history missing"| Hold["Identify the failed check and keep recovery unconfirmed"]
+    Fulfill -->|"Progress unverified"| Hold
+    Checkout -->|"New order unverified"| Hold
+```

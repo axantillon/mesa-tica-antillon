@@ -23,7 +23,18 @@ These criteria describe observable behavior using the fictional Mesa Tica menu. 
 | ACCESS | B1-B3 | Unauthorized people cannot view staff data or change an order by bypassing the visible controls. Customer tracking grants no staff/change permissions. |
 | REQUEST | Request validation | Malformed JSON yields HTTP 400; unsupported media type for a JSON-only body endpoint yields HTTP 415; unknown queue filter on an authorized request yields HTTP 400. Non-JSON interfaces reject malformed representations explicitly. No rejected request mutates orders/history or discloses protected data. Ordinary requests still work afterward. Representation-specific cases apply to interfaces that accept that representation. |
 | EXPERIENCE | Usability | Core journeys work on phone and tablet/desktop as appropriate. Text/labels/focus, keyboard use and status meaning are clear. Errors retain useful input and explain recovery; automatic updates do not erase active input or move focus. Verify text scaling/reflow, screen-reader labels and status/error announcements, cancellation-dialog focus/return, contrast, target usability and reduced motion in rendered journeys. These outcomes apply to the rendered journeys. |
-| RUN | Complete-product outcome | A reviewer can follow actual run instructions, place an order, manage it as staff and see customer progress with durable state. Listen address/port and durable storage are configurable without source edits. Test a nondefault listen setting and data location/connection, then restart and verify orders/history/private links remain usable. Document actual hosting, persistent storage and HTTPS session prerequisites and settings. Hosted access and HTTPS session behavior require verification in the corresponding environment. |
+| RUN | Complete-product outcome | A reviewer can follow actual run instructions, place an order, manage it as staff and see customer progress with durable state. Listen address/port and durable storage are configurable without source edits. Test a nondefault listen setting and durable data location or connection. Follow the restart check below. Document actual hosting, persistent storage and HTTPS session prerequisites and settings. Hosted access and HTTPS session behavior require verification in the corresponding environment. |
+
+### Interrupted pickup shift
+
+Exercise this scenario with test data and a clock inside the configured ordering hours.
+
+1. Accept a two-item order, save its checkout attempt and private link, then mark it Preparing. Record its number, accepted lines and total, and the employee and time of the change.
+2. Interrupt the service. Follow the documented operator check and verify it identifies ordering as unavailable during open hours. A loaded staff queue shows its last successful check and a stale warning. A first load reports failure.
+3. Restart against the same storage. Reconcile the same ticket and history. Recover the original checkout attempt and verify there is exactly one ticket for it. Open the original link and verify it shows Preparing.
+4. Let staff mark the existing order Ready, then Collected after handoff. Verify both changes through the same private link. Submit a distinct new order during open hours and verify it appears once as Received in the staff queue. The operator can now confirm resumption. If either fulfillment or checkout cannot be verified, the check reports which part is still unavailable or unconfirmed.
+
+This scenario covers a routine interruption with intact storage. The acceptable time to resume service and the required recovery after loss of storage, including tolerable loss of accepted orders or history, are open product decisions.
 
 ## Quality targets
 

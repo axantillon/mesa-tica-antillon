@@ -28,4 +28,4 @@ Helen needs status in plain words, readable information and a direct next step. 
 
 ## Buyer and operator
 
-The restaurant owner chooses the service and supplies menu, hours, pickup information and staff access. This product covers daily ordering and fulfillment; purchasing, billing, owner reporting and account-management screens are outside its scope.
+The restaurant owner chooses the service and supplies menu, hours, pickup information and staff access. During a shift, the operator needs to recognize an ordering outage and tell when staff can resume working on the same accepted tickets. This product covers daily ordering and fulfillment; purchasing, billing, owner reporting and account-management screens are outside its scope.
