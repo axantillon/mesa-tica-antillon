@@ -7,7 +7,7 @@ Baseline: [reviewed A1–A5 specification](spec.md) and [constitution v1.0.1](..
 
 1. **Browse (A1).** At noon a guest opens Mesa Tica. The page shows restaurant-local hours and opening state, pickup only and payment at collection. The English menu lists Meals, Sides and Drinks in supplied order, with descriptions and whole CRC prices. Fish casado remains visible at ₡5,000 with “Unavailable” beside its disabled Add control.
 2. **Build the meal (A2).** Add Chicken casado twice and Iced tea once. The browser remembers two rows. The cart shows 2 × ₡4,500 = ₡9,000 and 1 × ₡1,000 = ₡1,000. A guest can leave and return with this selection. Quantity fields keep invalid text for correction beside the dish, preserve the last valid quantity, and block review until corrected. Removal is explicit. Removing the last line gives a link to the menu.
-3. **Review and place (A3).** Refresh current terms for every selected dish. Show quantities, unit prices, subtotals and **₡10,000 due at pickup**, taxes included. Review creates zero tickets. Only “Place order” authorizes submission. The browser first saves the reviewed lines, total and unique attempt secret together, freezes editing and announces “Placing your order.” No account or contact details are involved.
+3. **Review and place (A3).** Refresh current terms for every selected dish. Show quantities, unit prices, subtotals and **₡10,000 due at pickup**, taxes included. Review creates zero tickets. The guest needs no account or contact details. Only “Place order” authorizes submission. The browser first saves the reviewed lines, total and unique attempt secret together, freezes editing and announces “Placing your order.” If saving fails before send, tell the guest the order was never sent and keep the review editable.
 4. **Accept.** Inside one SQLite transaction the server consults the recorded decision, restaurant clock and current menu as described below. The commit of the Received order, its accepted lines, private token and attempt decision is the point of acceptance. The restaurant now has one ticket it can fulfill. The response reports a committed result.
 5. **Keep confirmation (A5).** Show the number, accepted lines, ₡10,000 and actual status. For Received, tell the guest to wait and pay at collection. Explain that only staff can change or cancel the order. Save the receipt and link as the purchased basket is cleared. Offer View progress, Copy tracking link and bookmark guidance. Anyone holding the link can view this order. A later purchase leaves this receipt reachable.
 
@@ -19,7 +19,7 @@ For a new decision, service runs from 10:00 AM inclusive to 9:00 PM exclusive in
 
 ## When the response is lost (A4)
 
-At 8:59 PM the restaurant accepts the meal and the connection drops. After 9:00 PM the returning browser finds the frozen ₡10,000 basket. It shows both actions directly and explains their effects before the guest chooses. **Check order** reads the recorded decision. **Retry safely** asks the restaurant to process the exact saved attempt again. The guest can browse or wait. All add, edit, remove and new checkout controls remain unavailable on every route while pending.
+At 8:59 PM the restaurant accepts the meal and the connection drops. After 9:00 PM the returning browser finds the frozen ₡10,000 basket. It shows both actions directly and explains their effects before the guest chooses. **Check order** reads the recorded decision. **Retry safely** asks the restaurant to process the exact saved attempt again. Reopening or reconnecting can check the saved attempt. Only the guest choosing Retry safely can resubmit it. If the service is unreachable, the saved basket remains readable and explains why the result is still unknown. When the menu is reachable the guest can browse it. Cart edits and new checkout stay unavailable while pending.
 
 | Server evidence | What the guest sees and can do |
 | --- | --- |
@@ -47,7 +47,7 @@ src/ordering/          guest components, browser state, price math and checkout 
 src/restaurant/        shared restaurant/menu reads and opening policy
 src/orders/            accepted ticket and guest-facing order projections
 src/db/                connection, installation checks and schema
-public/                offline confirmation shell, worker and required static assets
+public/                public offline shell for pending checkout and saved confirmation
 tests/                 price/time units, real SQLite integration, browser journeys
 ```
 

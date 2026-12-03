@@ -13,7 +13,7 @@ On definitive rejection, replace the matching pending record with the editable s
 
 ### Returning without a connection
 
-Install the public offline shell when the guest first opens the menu. Cache its complete asset set before activating the worker. A navigation to the confirmation route can then render the receipt from IndexedDB and immediately identify status and guidance as last known. Exercise a short first visit as well as an already-controlled tab. When the browser cannot retain the shell or receipt, surface the save-link instruction on acceptance. On an online return or visibility change request the current projection, discard superseded reads and update the receipt only after success.
+Install the public offline shell when the guest first opens the menu. Cache its complete asset set before activating the worker. On a return to ordering with an unresolved attempt, the shell reads the frozen selection from IndexedDB and offers Check order and Retry safely. Returning or reconnecting may read the decision. Submitting the saved basket requires the guest to choose Retry safely. On the confirmation route, show the saved receipt for that order and identify its status and guidance as last known. Both views use public assets and local records. Exercise a short first visit as well as an already-controlled tab. When the browser cannot retain the shell or receipt, surface the save-link instruction on acceptance. On an online return or visibility change request the current projection, discard superseded reads and update the receipt only after success.
 
 ## Restaurant records on disk
 
