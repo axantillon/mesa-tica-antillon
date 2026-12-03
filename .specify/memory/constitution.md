@@ -1,11 +1,3 @@
-<!--
-Sync Impact Report
-Version change: 1.0.0-draft.3 → 1.0.0-draft.4.
-Revised principle III: clarify what the pickup number identifies and what access
-the private tracking link grants.
-Deferred: record RATIFICATION_DATE upon adoption.
--->
-
 # Mesa Tica Constitution
 
 **Draft for review.** During a pickup shift, a guest needs to know what the restaurant
@@ -19,11 +11,9 @@ know whether ordering and fulfillment can continue.
 When Mesa Tica confirms an order or a staff action, it MUST preserve what the person
 reviewed and what the restaurant accepted. If the terms or order state have changed
 in a way that affects the decision, show the change and ask the person to decide again.
-Later changes may advance the ticket while preserving its accepted contents and history.
+Later changes may advance the ticket while preserving its accepted contents and the
+record of who changed it and when.
 
-**Review example.** A customer orders two casados at ₡4,500 each. The menu price rises
-before an employee marks the ticket Ready. The kitchen ticket and customer summary still
-show two casados totaling ₡9,000. Staff history shows who marked it Ready and when.
 
 ### II. Recover from the recorded outcome
 
@@ -36,9 +26,6 @@ If current information is unavailable, identify any previous result as last know
 show when it was checked. Keep that warning until a current read succeeds. A delayed
 response must never turn an older status into a fresh instruction.
 
-**Review example.** An employee marks a meal Collected and the response is lost. On
-reopening the ticket, the employee can see whether the handoff was recorded. If it was,
-a late Ready response must never tell the customer to pick up the meal again.
 
 ### III. Limit access to the task
 
@@ -47,26 +34,21 @@ on every protected read or change. A guest can order without an account or conta
 details. The staff queue, employee history and fulfillment actions require a valid
 session for a provisioned employee. Changing dish availability requires operator access.
 
-**Review example.** A guest shows a pickup number so staff can find the meal at the
-counter. Entering that number online reveals no order. A customer can track the meal
-using its unguessable private link. Explain that anyone holding the link can read that
-one order’s customer-facing details. The link grants no access to employee identities
-or actions that change the ticket.
+A pickup number identifies a meal at the counter and grants no online access. Explain
+that anyone holding the unguessable private link can read that one order’s customer-facing
+details. Employee identities and fulfillment controls remain restricted to staff.
 
 ### IV. Make the next action understandable
 
-The current state and its practical consequence MUST be understandable on a customer's
-phone and on an employee's tablet or desktop. Present status and guidance from the same
-order state. Name the action, identify what needs correction and preserve useful input.
-Keyboard and screen-reader users must be able to complete the same journeys. Controls
-need meaningful labels, visible focus, usable targets and readable contrast. Status and
-errors need words and accessible announcements. Text must reflow when enlarged. Live
-updates must preserve focus and in-progress input.
+People with the same role viewing the same order state MUST be able to determine
+independently what happened and what to do next, including when the right action is to
+wait. The status, available actions and guidance must convey the same meaning on a
+phone, on a staff tablet or desktop, and through a screen reader.
 
-**Review example.** Using only the keyboard and a screen reader, find a Ready ticket by
-its number, verify the accepted items, then open and dismiss cancellation confirmation.
-Focus returns predictably, the typed reason remains and the ticket is still Ready.
-After handoff, recording collection must also make the end of pickup clear on the phone.
+People must be able to complete each supported journey using a keyboard or screen reader.
+Give controls meaningful names, visible focus and usable targets. Use readable contrast
+and text that reflows when enlarged. Announce status changes and errors accessibly,
+explain how to correct a problem, and preserve focus and useful input during live updates.
 
 ## Shift continuity
 
@@ -92,7 +74,7 @@ two interpretations could change a charge at collection, a ticket, access or som
 next action. Check the relevant interruption, access or competing-action case when it
 could change that result. Report what was exercised and what still needs evidence.
 
-The examples above illustrate checks. The product specification defines feature behavior,
+The product specification defines feature behavior,
 the experience guide explains what people need to understand, and the acceptance criteria
 supply the scenarios. The product concepts and lifecycle diagrams clarify identity and
 permitted transitions. Implementations may vary in storage format, update mechanism and
@@ -114,4 +96,4 @@ preserved. Record project approval, the amendment date and the new version. Use 
 version for incompatible changes or removals, a minor version for new or materially
 expanded guidance, and a patch for clarifications that preserve the obligation.
 
-**Version** 1.0.0-draft.4 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
+**Version** 1.0.0-draft.5 | **Ratified** TODO(RATIFICATION_DATE): pending review | **Last amended** 2026-12-02
