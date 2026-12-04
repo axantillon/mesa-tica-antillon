@@ -7,6 +7,7 @@ This is the validation guide for the proposed implementation. Commands below def
 Use Node.js 24, npm, a writable local directory and two independent browser profiles. Run from the repository root. Use a fresh directory for a new drill and retain it through the restart cases.
 
 ```sh
+mkdir -p .local/guest-review
 export MESA_DB_PATH="$PWD/.local/guest-review/mesa.sqlite"
 npm ci
 npm run db:init -- --new
