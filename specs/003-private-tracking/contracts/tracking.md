@@ -22,7 +22,7 @@ Use the five guidance rows in the [plan](../plan.md#what-should-i-do-about-picku
 
 | Other result | Contract and effect |
 | --- | --- |
-| 401 · invalid link | For missing/malformed bearer or an unrecognized token after a definitive lookup in the healthy installation, return the same generic invalid-link result. The page clears all order data and says “Check the full saved link.” A guessed number yields no existence signal. |
+| 401 · invalid link | For missing/malformed bearer or an unrecognized token after a definitive lookup in the healthy installation, return the same generic invalid-link result. The standalone tracking page clears all order data and says “Check the full saved link.” A guessed number yields no existence signal. On receipt return, the ordering interface preserves the locally saved proof and clears live progress. |
 | 503 · unavailable | Storage, installation, required data or service could not support a trustworthy read. Return a generic unavailable result. The page applies first-failure or stale behavior and automatically checks again. Network errors, timeout, unreadable or unexpected replies are also unavailable. Only the agreed invalid-link result can invalidate a well-formed link. |
 | Unsupported request | Reject order selectors, query credentials and other unexpected query parameters with a generic 400. Mutation methods return 405. No protected fields, alternate lookup or write side effects. |
 
