@@ -5,7 +5,37 @@ staff manage fulfillment, and customers follow their orders through private trac
 
 ## Local review
 
-The [operations quickstart](specs/004-restaurant-operations/quickstart.md#1-open-the-restaurant) describes the planned setup from a fresh checkout. Once the app is implemented, first local setup will generate two employee accounts. From the project root, run `cat .local/staff-accounts.txt` to see both sign-ins and open `http://127.0.0.1:3000/staff` to use either one.
+Use Node.js 24 (the checked-in version is in `.node-version`) and npm. From a fresh checkout:
+
+```sh
+npm ci
+npm run db:init -- --new
+npm run db:status
+npm run dev
+```
+
+Open [the local menu](http://127.0.0.1:3000). Explicit first setup creates the supplied catalog,
+schedule and two employee accounts. From the project root use `cat .local/staff-accounts.txt` to
+read the local sign-ins privately. Staff Fulfillment will use these accounts at `/staff`.
+Use `npm run db:init` to check an existing installation. If storage is unavailable, use
+`npm run db:status` and restore the original file at the configured path.
+
+For a production build on the same local data, stop the development server and run
+`npm run build` followed by `npm start`. For automated checks:
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+Browser tests start their own loopback production listeners and isolated databases. The
+[ordering quickstart](specs/001-guest-pickup-ordering/quickstart.md) describes the guest checks.
+The [operations quickstart](specs/004-restaurant-operations/quickstart.md#1-open-the-restaurant)
+includes the alternate local listener and storage path.
 
 ## Product and design
 

@@ -7,3 +7,17 @@
 !/.agents/skills/
 /.agents/skills/*
 !/.agents/skills/speckit-*/
+
+/.local/
+/.next/
+/node_modules/
+/dist/
+/build/
+/coverage/
+/playwright-report/
+/test-results/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+/public/ordering-assets/
