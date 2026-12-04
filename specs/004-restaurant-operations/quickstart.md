@@ -15,14 +15,14 @@ npm run db:status
 npm run dev
 ```
 
-First setup reports the database path and the private file containing the two generated local sign-ins. Open that file with a private editor. Open the menu at `http://127.0.0.1:3000/` and staff sign-in at `http://127.0.0.1:3000/staff`. Keep the credentials out of review captures. [Command and settings contract](contracts/operations.md#setup-and-runtime)
+From the project root, run `cat .local/staff-accounts.txt` to see the usernames and passwords for Luis and Elena. Open the menu at `http://127.0.0.1:3000/` and staff sign-in at `http://127.0.0.1:3000/staff`. Keep the credentials out of review captures. [Command and settings contract](contracts/operations.md#setup-and-runtime)
 
 1. Compare the English public menu row by row with the supplied identity, pickup instructions, demo contact label, categories and order, descriptions, whole-colón prices and all nine flags. Fish casado remains visible and unavailable. Match the restaurant-local 10:00 AM–9:00 PM schedule. [Supplied restaurant and menu](../../context/restaurant-and-menu.md)
 2. Sign in with each account separately and sign out. Before placing any order, stop the process and start it again with the same data path. Verify the menu still matches and both passwords still work. Initiate a current All read. Verify its successful check time and zero rows. Record what the reviewer uses to identify a healthy result.
 
 ### Nondefault configuration and populated repeat · FR-01, FR-02, FR-05 · SC-01, SC-05
 
-Stop the default process. In a separate shell, set these values, create the data directory, then repeat the same setup, status and start commands. Use the credentials file reported for this run. In each new terminal, apply the same exports.
+Stop the default process. In a separate shell, set these values, create the data directory, then repeat the same setup, status and start commands. Use the same local sign-ins. Verify that the custom data directory contains no generated credentials and that Git ignores `.local/staff-accounts.txt`. In each new terminal, apply the same exports.
 
 ```sh
 export MESA_HOST=localhost
