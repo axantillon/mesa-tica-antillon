@@ -10,6 +10,8 @@ After checkout accepts an order, start a fresh authorized read of the matching q
 
 Use the [reviewed spec](spec.md) for behavior and success criteria, the [plan](plan.md), [research](research.md), [data model](data-model.md) and [staff contract](contracts/fulfillment.md) for implementation, and the [quickstart](quickstart.md) for fixtures, procedures and sample sizes. `[P]` marks work that can be prepared independently in separate files once its prerequisites exist. The phases identify locally reviewable increments. Run cross-feature checks when the prerequisites in the dependency table are ready. Paths under `src/` and `tests/` are proposed locations within the shared application.
 
+See the [implementation order across features](../004-restaurant-operations/tasks.md#implementation-order-across-features) for entry conditions and deferred integration checks.
+
 ## Phase 1 — Setup and upstream handoffs
 
 - [ ] T001 Consume Operations’ single Node 24 Next.js App Router scaffold, Vercel UI SDK React components, ordinary CSS theme and Ultracite checks in `package.json`, `src/app/layout.tsx`, `src/components/ui/primitives.tsx` and `src/components/ui/theme.css`. Use its existing non-writing `npm run lint`, type, build and test entry points. [Shared frontend and tooling](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling)
