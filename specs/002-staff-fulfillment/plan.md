@@ -1,6 +1,7 @@
 # Implementation plan — Staff fulfillment
 
-**Branch** `plan/staff-fulfillment` · **December 3, 2026** · **Ready for design review**  
+**Branch** `plan/staff-fulfillment` · **December 3, 2026** · **Reviewed for task generation**
+
 [Reviewed staff specification](spec.md) · [Mesa Tica constitution v1.0.1](../../.specify/memory/constitution.md)
 
 ## An ordinary shift
