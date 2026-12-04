@@ -40,10 +40,13 @@ Use labeled native controls, visible focus, a logical reading order, text beside
 
 ## Technical context and project structure
 
-One Next.js App Router application serves local browsers and Railway HTTPS from the Node runtime. Proposed baseline is Node 24, TypeScript, React, ordinary CSS and SQLite (`node:sqlite`). Pin compatible framework/runtime versions and the lockfile at implementation. The local database file and Railway volume use the same schema and explicit setup. Mutable menu, checkout and status reads bypass framework and HTTP caches. Proposed source layout at repository root:
+One Next.js App Router application serves local browsers and Railway HTTPS from the Node runtime. Proposed baseline is Node 24, TypeScript, React, ordinary CSS and SQLite (`node:sqlite`). Pin compatible framework/runtime versions and the lockfile at implementation. The local database file and Railway volume use the same schema and explicit setup. Mutable menu, checkout and status reads bypass framework and HTTP caches. Build every frontend screen from Mesa Tica’s shared React components. The initial application scaffold pins Vercel UI SDK core and its React adapter. Add reusable components when a screen first needs them, with one CSS theme for typography, spacing, interaction states and focus. Feature components compose those parts into menu rows, kitchen tickets and tracking views. Keep headings, lists and prices semantic within those components. [UI SDK](https://github.com/vercel-labs/ui)
+
+Proposed source layout at repository root:
 
 ```text
 src/app/               menu, cart, review and confirmation pages, same-origin route handlers
+src/components/ui/     shared UI SDK components, React adapter integration and theme
 src/ordering/          guest components, browser state, price math and checkout transaction
 src/restaurant/        shared restaurant/menu reads and opening policy
 src/orders/            accepted ticket and guest-facing order projections
