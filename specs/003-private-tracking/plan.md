@@ -1,6 +1,7 @@
 # Private pickup-order tracking
 
-**Branch** `plan/private-tracking` · **December 4, 2026** · **Draft for review**  
+**Branch** `plan/private-tracking` · **December 4, 2026** · **Reviewed for task generation**
+
 [Feature specification](spec.md) · [Mesa Tica constitution v1.0.1](../../.specify/memory/constitution.md)
 
 ## Is this my meal? · C1
