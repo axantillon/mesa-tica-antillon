@@ -12,7 +12,7 @@ Record each exercise in `specs/004-restaurant-operations/review-evidence.md` as 
 
 ## Implementation order across features
 
-Each feature owns one implementation pass in this order. Each pass delivers its production code and the verification assets for its task list. A check that needs a later feature or an external observer stays open until its conditions exist. The receiving feature exercises the shared handoff as part of its own work.
+Each feature owns one implementation pass in this order. Each pass delivers its production code and the verification assets for its task list. A check that needs a later feature or an external observer stays open until its conditions exist. The receiving feature exercises the shared handoff as part of its own work. Before the receiving feature exists, run the available cases and identify the deferred ones in the evidence. Once that feature lands, run the prepared handoff tests with the actual routes in the integrated local suite. A missing route or failed assertion at that point is a failure.
 
 | Feature | Deliver in this pass | Evidence that becomes possible later |
 | --- | --- | --- |
