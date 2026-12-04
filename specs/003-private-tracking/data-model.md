@@ -6,7 +6,7 @@ Tracking adds a read of the existing installation. It needs no tracking table, e
 
 | Owner and record | Relationship and invariants used by the read |
 | --- | --- |
-| Operations · installation and restaurant | Verify the configured file, installation identity and schema. Read restaurant zone, pickup wording and labeled demo contact. Missing expected storage or required settings make a read unavailable. A closed service interval still permits reads. |
+| Operations · installation and restaurant | Check the configured file, supported schema and required settings. Read restaurant zone, pickup wording and labeled demo contact. Missing expected storage or required settings make a read unavailable. A closed service interval still permits reads. |
 | Ordering · order | Each accepted order has one unique lookup token issued with 256 random bits, one unique display number, one acceptance instant and an exact integer total in CRC. Keep the token and number stable through fulfillment. |
 | Ordering · accepted lines | One or more ordered lines per order. Select accepted name, positive integer quantity, whole unit CRC and subtotal CRC in recorded line position. Each subtotal equals quantity × unit CRC. Their sum equals total CRC. Menu identity, availability and current price have no role in this read. |
 | Fulfillment · recorded state | Read the status committed for that same order. Received → Preparing → Ready → Collected. Staff may commit Cancelled from Received, Preparing or Ready with a confirmed guest-facing reason. Collected and Cancelled are final. |

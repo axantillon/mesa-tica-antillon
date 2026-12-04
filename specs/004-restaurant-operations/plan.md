@@ -5,9 +5,9 @@
 
 ## Can I open for the first shift?
 
-The reviewer deliberately initializes a new database, saves the generated installation ID in runtime configuration and starts the app. The menu opens with the supplied restaurant, hours and dishes. Luis and Elena sign in with separately generated credentials. Restart against the same data before the first sale. A current, successful All read with zero rows confirms a healthy empty queue. It also gives the operator a check before accepting real work.
+The reviewer deliberately initializes the database and starts the app. The menu opens with the supplied restaurant, hours and dishes. Luis and Elena sign in with separately generated credentials. Restart against the same data before the first sale. A current, successful All read with zero rows confirms a healthy empty queue. It also gives the operator a check before accepting real work.
 
-A restaurant is established when its seeded database ID has been pinned outside the chosen data directory or volume. Ordinary startup opens and verifies that installation with no create permission. Missing, empty, unreadable, mismatched or unsupported data yields unavailable responses and an operator diagnostic. Restore the original path or mount, keep the configured ID, then repeat the shift check. Running setup again on the matched installation confirms it is already initialized and preserves settings, credentials, menu flags, tickets, checkout decisions, links and history. [Setup and runtime contract](contracts/operations.md#setup-and-runtime) · [Local walkthrough](quickstart.md#1-open-the-restaurant)
+Ordinary startup opens the configured SQLite file without creating it and checks the supported schema and required restaurant settings. Missing, empty, unreadable or unsupported data yields unavailable responses and an operator diagnostic. Restore the original path or mount, then repeat the shift check. Running setup again on the initialized database confirms it is already initialized and preserves settings, credentials, menu flags, tickets, checkout decisions, links and history. [Setup and runtime contract](contracts/operations.md#setup-and-runtime) · [Local walkthrough](quickstart.md#1-open-the-restaurant)
 
 ## What can the kitchen promise guests right now?
 
@@ -44,7 +44,7 @@ Submit a distinct checkout and wait for the guest's new number. Only then initia
 | Principle | Before design | Phase 1 design review |
 | --- | --- | --- |
 | I. Honor accepted work | Guests and staff rely on the accepted meal and fulfillment history. | Write serialization lets a new checkout see the current promise. An existing decision, meal snapshot and history remain binding. Setup repeats without changing them. |
-| II. Recover from the recorded outcome | The operator must distinguish an outage, a pending attempt and a current result. | Expected identity protects recovery. Read-only checks, recorded retry outcomes and current staff/guest views let each role reconcile the same work. The post-confirmation All read defines what can be said about the next ticket. |
+| II. Recover from the recorded outcome | The operator must distinguish an outage, a pending attempt and a current result. | Read-only checks, recorded retry outcomes and current staff/guest views let each role reconcile the same work. The post-confirmation All read defines what can be said about the next ticket. |
 | III. Limit access to the task | Shell operators, employees and guests have distinct authority. | Availability and setup use shell permissions. Staff retain scoped cookie access and equal fulfillment rights. The original guest link exposes a single public projection. |
 | IV. Make the next action understandable | A reviewer needs to recognize success, wait, or choose a recovery step unaided. | Persistent text and timestamps distinguish current, stale and failed views. The quickstart observes the next action at setup, sale correction, interrupted fulfillment, and both split recovery results, including keyboard and screen-reader use. |
 

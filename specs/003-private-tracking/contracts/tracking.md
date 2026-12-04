@@ -6,7 +6,7 @@ Ordering issues the full shareable `/track#<token>` URL on the configured public
 
 ## Read the order
 
-**Request.** `GET /api/tracking` on the same origin, with `Authorization: Bearer <token>`. There is no request body or order selector. Resolve the tracking credential directly against the verified installation. A staff cookie, checkout attempt credential or pickup number grants no tracking read. Guest requests may omit cookies entirely. Confirmation and tracking use the same endpoint and projection. [Ordering interface](../../001-guest-pickup-ordering/contracts/ordering.md) · [Staff interface](../../002-staff-fulfillment/contracts/fulfillment.md)
+**Request.** `GET /api/tracking` on the same origin, with `Authorization: Bearer <token>`. There is no request body or order selector. Resolve the tracking credential directly in the validated restaurant database. A staff cookie, checkout attempt credential or pickup number grants no tracking read. Guest requests may omit cookies entirely. Confirmation and tracking use the same endpoint and projection. [Ordering interface](../../001-guest-pickup-ordering/contracts/ordering.md) · [Staff interface](../../002-staff-fulfillment/contracts/fulfillment.md)
 
 **Success.** Return 200 and a single JSON object. Select these public fields explicitly. Amounts on the wire are whole CRC, times are instants with UTC offsets, and the UI formats whole colones with ₡ and grouped thousands. Show both dates and times in the restaurant zone, America/Costa_Rica, labeled for a guest whose device may use a different zone.
 

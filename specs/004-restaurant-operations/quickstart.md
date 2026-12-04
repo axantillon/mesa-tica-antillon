@@ -20,28 +20,25 @@ mesa_profile=default
     printf 'export MESA_ELENA_PASSWORD=%s\n' "$(node -p "require('node:crypto').randomBytes(24).toString('hex')")"
   } > ".local/$mesa_profile/staff.env"
   . ".local/$mesa_profile/staff.env"
-  mesa_installation_id=$(npm run --silent db:init -- --new)
-  printf 'export MESA_INSTALLATION_ID=%s\n' "$mesa_installation_id" > ".local/$mesa_profile/runtime.env"
+  npm run db:init -- --new
 )
 ```
 
-After setup succeeds, load the runtime file and start the app.
+After setup succeeds, check the database and start the app.
 
 ```sh
-. ".local/$mesa_profile/runtime.env"
 npm run db:status
 npm run dev
 ```
 
-From another terminal, source the same runtime file before running database commands or starting the app. Open the menu at `http://127.0.0.1:3000/` and staff sign-in at `http://127.0.0.1:3000/staff`. Obtain the separate `luis` and `elena` passwords from `.local/default/staff.env` using a private editor. Keep the file readable only by its owner and keep it out of review captures. [Command and settings contract](contracts/operations.md#setup-and-runtime)
+Open the menu at `http://127.0.0.1:3000/` and staff sign-in at `http://127.0.0.1:3000/staff`. Obtain the separate `luis` and `elena` passwords from `.local/default/staff.env` using a private editor. Keep the file readable only by its owner and keep it out of review captures. [Command and settings contract](contracts/operations.md#setup-and-runtime)
 
 1. Compare the English public menu row by row with the supplied identity, pickup instructions, demo contact label, categories and order, descriptions, whole-colón prices and all nine flags. Fish casado remains visible and unavailable. Match the restaurant-local 10:00 AM–9:00 PM schedule. [Supplied restaurant and menu](../../context/restaurant-and-menu.md)
-2. Sign in with each account separately and sign out. Before placing any order, stop the process and start it again with the same runtime file and data. Verify the menu still matches and both passwords still work. Initiate a current All read. Verify its successful check time and zero rows. Record what the reviewer uses to identify a healthy result.
-3. If first setup was interrupted before recording its UUID, inspect the deliberately chosen new path with `npm run db:status -- --inspect-new`. Save the UUID only after confirming it belongs to that bootstrap. If first setup failed before a complete installation existed, preserve the failed file for diagnosis and use a new unused path for another first setup. For an established installation, restore the expected storage as in [the storage drill](#4-run-two-storage-loss-cases).
+2. Sign in with each account separately and sign out. Before placing any order, stop the process and start it again with the same data path. Verify the menu still matches and both passwords still work. Initiate a current All read. Verify its successful check time and zero rows. Record what the reviewer uses to identify a healthy result.
 
 ### Nondefault configuration and populated repeat · FR-01, FR-02, FR-05 · SC-01, SC-05
 
-Stop the default process. In a separate shell with no default installation ID loaded, set these values, run the first-setup block with `mesa_profile=alternate`, and start the app with those settings. In each new terminal, apply these exports before sourcing `.local/alternate/runtime.env`.
+Stop the default process. In a separate shell, set these values, run the first-setup block with `mesa_profile=alternate`, and start the app with those settings. In each new terminal, apply the same exports.
 
 ```sh
 export MESA_HOST=localhost
@@ -51,7 +48,7 @@ export MESA_DB_PATH="$PWD/.local/alternate/data/mesa.sqlite"
 ```
 
 1. Open the menu and staff sign-in at the configured origin and verify the diagnostic reports the chosen database path. During open hours accept one Chicken casado from this origin. Record the accepted number, time, meal, total and checkout result. Keep the confirmation and its original private link in the guest profile. Sign in over local HTTP as Luis and move it to Preparing. Sign out. Sign in as Elena, mark it Ready and sign out. Verify each change, employee and restaurant-local time.
-2. Set Chicken casado sold out with the command below. Record restaurant settings, all menu flags, accounts, ticket, current All count, and attributed history. Run `npm run db:init` against the same alternate path and expected ID with the bootstrap passwords absent. It should confirm that setup is already complete. Restart with these same settings.
+2. Set Chicken casado sold out with the command below. Record restaurant settings, all menu flags, accounts, ticket, current All count, and attributed history. Run `npm run db:init` against the same alternate path with the bootstrap passwords absent. It should confirm that setup is already complete. Restart with these same settings.
 3. Verify both existing passwords, two identities, nine distinct dish entries with the current flags, the same restaurant settings and the same All tickets. Recover the original result through the saved confirmation, reopen the same private link, and compare the exact ticket and history. Check the account and dish counts with the planned file-backed validation to detect any hidden duplicate. Record any step where the reviewer needs assistance.
 
 ## 2. Change availability
@@ -79,22 +76,22 @@ export MESA_DB_PATH="$PWD/.local/alternate/data/mesa.sqlite"
 
 In two independent trials, give the reviewer the verified handoff and current guest tracking evidence plus the distinct guest receipt. For one, present a complete authorized All response omitting the new number, with request start after confirmation. For the other, fail that same post-receipt read. Use controlled browser responses or prepared evidence for these trials. Keep their results identified as split-result exercises.
 
-Observe whether the reviewer reports **receipt confirmed, ticket missing from this queue read** in the first case and **receipt confirmed, kitchen visibility unknown** in the second. In the first case they should confirm the filter and installation and reconcile the same order using another current All read. In the second they should recover access or connectivity and repeat the read. In both cases observe whether they preserve previously verified evidence, keep full resumption unconfirmed and avoid sending another checkout for the same meal.
+Observe whether the reviewer reports **receipt confirmed, ticket missing from this queue read** in the first case and **receipt confirmed, kitchen visibility unknown** in the second. In the first case they should confirm the All filter and application origin and reconcile the same order using another current All read. In the second they should recover access or connectivity and repeat the read. In both cases observe whether they preserve previously verified evidence, keep full resumption unconfirmed and avoid sending another checkout for the same meal.
 
 ## 4. Run two storage-loss cases
 
-**FR-08 · SC-04.** Use two independent local review installations and original Preparing tickets. For each, complete steps 1–2 of [the interrupted shift](#3-run-an-interrupted-shift), keep the original data and exact path, and stop the app. Use the same origin and pinned installation ID throughout that case.
+**FR-08 · SC-04.** Use two independent local review installations and original Preparing tickets. For each, complete steps 1–2 of [the interrupted shift](#3-run-an-interrupted-shift), keep the original data and exact path, and stop the app. Use the same origin throughout that case.
 
 1. In the first run, start with `MESA_DB_PATH` pointing to a file that does not exist in a separate directory. In the second, start with the path pointing to a separately created zero-byte file. Keep both original data directories untouched.
 2. Run `npm run db:status` against each bad path and observe its operator diagnostic. Verify ordering unavailable, zero reported acceptances and an unavailable staff queue. In the pending guest browser check the outcome and, separately, safely retry using the original attempt. Verify the same pending selection and unavailable result. Open the original retained link and verify unavailable updates. Verify ordinary startup and a repeat `npm run db:init` neither create a replacement file at the missing path nor seed the empty file.
-3. Observe whether the operator can choose to reattach the original storage using the diagnostic. Stop the process, restore its original path and restart with the same expected ID. Verify the same ticket through steps 4–7 of [the interrupted shift](#3-run-an-interrupted-shift), completing it once and checking a distinct new order before confirming resumption. Record each run separately.
+3. Observe whether the operator can choose to reattach the original storage using the diagnostic. Stop the process, restore its original path and restart the service. Verify the same ticket through steps 4–7 of [the interrupted shift](#3-run-an-interrupted-shift), completing it once and checking a distinct new order before confirming resumption. Record each run separately.
 
 ## 5. Verify actual Railway HTTPS, restart and redeploy
 
 **FR-05, FR-07, FR-09 · SC-05, SC-06.** This section requires a Railway account with permission to deploy, attach a volume, configure networking and service variables, use Railway SSH with a registered key and perform deployment actions. Use a disposable review environment. Local exercises require none of those account permissions.
 
 1. Deploy the implementation revision as a single application service with one instance. Pin Node.js 24 as in the local build, install using the lockfile and build with `npm run build`. Set the Start Command to `npm start`. Attach one persistent volume at `/data`, select `MESA_DB_PATH=/data/mesa.sqlite`, and configure `MESA_HOST=0.0.0.0` with the assigned `PORT`. Generate a Railway public domain and set `MESA_PUBLIC_ORIGIN` to its HTTPS origin. Leave the Railway Healthcheck Path unset so the diagnostic listener can start before initial provisioning. Restaurant data operations happen in the deployed container with the mounted volume. [Railway volume availability](https://docs.railway.com/volumes) · [Railway public networking](https://docs.railway.com/networking/public-networking) · [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
-2. Open `railway ssh` to that running service. Verify the configured volume against the container mount table, for example `findmnt -T /data` when available or the `/data` entry in `/proc/self/mountinfo`. Generate or retrieve the two disposable passwords privately and use a shell with echo disabled for password input. For example, in a Bash session on the container, run the following and enter each value when prompted. Save the resulting UUID in the service's `MESA_INSTALLATION_ID` variable and apply it. [Railway SSH](https://docs.railway.com/cli/ssh)
+2. Open `railway ssh` to that running service. Verify the configured volume against the container mount table, for example `findmnt -T /data` when available or the `/data` entry in `/proc/self/mountinfo`. Generate or retrieve the two disposable passwords privately and use a shell with echo disabled for password input. For example, in a Bash session on the container, run the following and enter each value when prompted. [Railway SSH](https://docs.railway.com/cli/ssh)
 
    ```sh
    (
@@ -104,18 +101,18 @@ Observe whether the reviewer reports **receipt confirmed, ticket missing from th
      IFS= read -rs -p 'Elena password: ' MESA_ELENA_PASSWORD
      printf '\n'
      export MESA_LUIS_PASSWORD MESA_ELENA_PASSWORD
-     npm run --silent db:init -- --new
+     npm run db:init -- --new
    )
    ```
 
-   In the active deployment, pair the dashboard's attached volume with container mount evidence and the canonical SQLite path and matched identity reported by `npm run db:status`. Record the build revision, environment, service, volume identity and mount path. Check the mount and database again after each interruption. A service setting alone does not establish where SQLite ran.
+   In the active deployment, pair the dashboard's attached volume with container mount evidence and the canonical SQLite path and schema status reported by `npm run db:status`. Record the build revision, environment, service, volume identity and mount path. Check the mount and database again after each interruption. A service setting alone does not establish where SQLite ran.
 3. From an external browser open the menu and staff sign-in over HTTPS. Verify sign-in and an authorized fulfillment action through that origin, then sign out. Verify the staff cookie is host-only with Secure, HttpOnly and SameSite=Strict, and that the staff request carries it over HTTPS. Record cookie attributes without values. Check both employees in separate profiles. Verify signed-out access cannot read the protected queue. [Staff session contract](../002-staff-fulfillment/contracts/fulfillment.md#session-and-request-boundary)
 4. Run [the interrupted shift](#3-run-an-interrupted-shift) using Railway's **Restart** action for the active deployment. Prepare a new pair of test orders and run it again using **Redeploy** for the selected revision with the same attached volume. A separate test order in step 3 can serve the HTTPS check. Keep both interruption cases during service hours and retain the same configured public origin so previously issued private links still work. [Railway deployment actions](https://docs.railway.com/deployments/reference)
 5. Time each exercise from the observed interruption through the last required evidence of resumption in step 7. Record both the control action time and the first observed loss of service using a timed current service read or platform event marking the actual interruption. A redeploy may build before it interrupts traffic. Record the receipt time, start and result of the post-confirmation All read, and times of original fulfillment and link observations. Compute elapsed time once all required checks succeed and the interruption time is known. If the interruption boundary was missed, record the timing as unverified. If a required check remains incomplete, report resumption unconfirmed and its elapsed time unknown. Compare only the routine restart with the proposed five-minute target. Record the redeploy interval on its own.
 
 ## 6. Capture review evidence
 
-Use `npm test` for planned time, no-create SQLite opening, initialization/repeat, concurrency and session/route checks. Use `npm run test:e2e` for the browser flows and controlled response variants. Exercise a different initialized database against the pinned ID in a file-backed test, along with missing, zero-byte and incompatible storage. Include both orderings of a concurrent setter and checkout. Browser and hosted observations establish their own claims.
+Use `npm test` for planned time, no-create SQLite opening, initialization/repeat, concurrency and session/route checks. Use `npm run test:e2e` for the browser flows and controlled response variants. Exercise missing, zero-byte and incompatible storage in file-backed tests. Include both orderings of a concurrent setter and checkout. Browser and hosted observations establish their own claims.
 
 Give the unaided reviewer only the setup instructions, operation commands and operator walkthrough. Observe what they infer and what they do before giving help. Record any hesitation, wrong action or assistance at staff access and the healthy empty queue, the setter confirmation and basket correction, scheduled closure and outage, both storage diagnostics and reattachment, the original ticket and link reconciliation, and the two split results. Repeat observable queue warnings, correction and recovery steps with keyboard and screen-reader use. Record the result of each observed attempt.
 

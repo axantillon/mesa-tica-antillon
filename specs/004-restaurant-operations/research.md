@@ -1,12 +1,10 @@
 # Design decisions
 
-## Identify the restaurant independently of its storage
+## Open the configured database safely
 
-**Decision.** Deliberate first setup generates a unique installation ID and records it with the restaurant in SQLite. The operator pins that ID in runtime configuration outside the data location. Ordinary startup opens an existing database, checks the ID, supported schema and restaurant configuration, and serves unavailable responses when those checks fail. Repeating setup with the expected ID verifies the existing installation and preserves it. Order count plays no part in validation.
+**Decision.** Only deliberate first setup can create the database. Ordinary startup opens the configured existing file, checks schema compatibility and required restaurant settings, and reports unavailable if it cannot use the data. Repeated setup verifies existing data without reseeding. Verify the no-create opening mode on the selected Node runtime. [SQLite open modes](https://sqlite.org/c3ref/open.html)
 
-**Rationale.** The name Mesa Tica and the supplied menu are common to every demo installation. FR-02 and FR-08 require startup to distinguish a healthy zero-order restaurant from an empty mount or a different initialized demo. An independent ID also lets the operator reattach the original data without adopting another installation. Use the Node SQLite connection with a file URI in `mode=rw` for ordinary writes and `mode=ro` for inspection. Only explicit bootstrap opens a create-capable connection. Pin the Node version and verify these modes against that runtime. [Ordering data model](../001-guest-pickup-ordering/data-model.md) · [Node 24 SQLite source](https://github.com/nodejs/node/blob/v24.x/src/node_sqlite.cc) · [SQLite open modes](https://sqlite.org/c3ref/open.html)
-
-**Alternatives considered.** Automatic seeding could show a plausible empty shift during storage loss. A marker on the same volume cannot independently identify the expected installation. Checking order counts would reject the first shift before its first sale.
+**Rationale.** Mesa Tica has one restaurant and one pickup counter. A healthy queue can have zero orders. After an interruption the original ticket, its attributed history and its private link provide evidence of continuity. An independently registered database identifier would add a setup step to detect a swap between fully initialized databases, beyond FR-08’s missing and empty storage cases.
 
 ## Provision two staff accounts at first setup
 
@@ -34,7 +32,7 @@
 
 ## Run one service against the attached volume
 
-**Decision.** Run the same Node service in both environments. On Railway bind to `0.0.0.0` and its assigned `PORT`, use its public HTTPS origin and keep SQLite and its journals under the attached `/data` mount. Keep the HTTP listener available during intentional first setup and storage failure so users get unavailable feedback and the operator can reach the running container. Bootstrap there once via Railway SSH, then pin the ID in service configuration. Use the dashboard's distinct Restart and Redeploy actions with the same volume.
+**Decision.** Run the same Node service in both environments. On Railway bind to `0.0.0.0` and its assigned `PORT`, use its public HTTPS origin and keep SQLite and its journals under the attached `/data` mount. Keep the HTTP listener available during intentional first setup and storage failure so users get unavailable feedback and the operator can reach the running container. Bootstrap there once via Railway SSH, then check the resolved database path and setup status. Use the dashboard's distinct Restart and Redeploy actions with the same volume.
 
 **Rationale.** FR-05 and FR-09 require working local HTTP and hosted HTTPS on one service and one volume. The attached volume is available at runtime. Railway's Restart restarts the process in the existing deployment container. Redeploy starts the selected deployment again. Volume attachment limits deployment overlap, so redeploy can interrupt traffic. SC-05 and SC-06 need separate evidence and elapsed times from that environment. [Railway volumes](https://docs.railway.com/volumes) · [Volume limits and rollout behavior](https://docs.railway.com/volumes/reference#caveats) · [Public HTTPS](https://docs.railway.com/networking/public-networking) · [Railway SSH](https://docs.railway.com/cli/ssh) · [Deployment actions](https://docs.railway.com/deployments/reference)
 
