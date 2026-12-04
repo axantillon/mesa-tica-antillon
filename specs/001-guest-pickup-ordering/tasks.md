@@ -10,9 +10,9 @@ Use the [reviewed specification](spec.md) for guest outcomes, the [plan](plan.md
 
 ## Phase 1 — Shared application setup
 
-- [ ] T001 Scaffold the single Next.js App Router application in `package.json`, `package-lock.json`, `tsconfig.json` and `src/app/layout.tsx`. Pin Node 24, compatible Next.js, React and TypeScript versions, and Vercel UI SDK dependencies `@ui-sdk/core` and `@ui-sdk/react`. Expose the normal dev, build, start and type-check entry points for all features.
-- [ ] T002 Establish Mesa Tica's shared UI SDK React components and ordinary CSS theme in `src/components/ui/primitives.tsx` and `src/components/ui/theme.css`, used by `src/app/layout.tsx`. Use semantic structure, native labeled controls, visible focus, readable contrast, usable targets, reflow and opaque surfaces. Add reusable components with their first use. Keep decisions about checkout and status in feature code. (FR-11)
-- [ ] T003 Pin and configure Ultracite with Oxlint and Oxfmt in `package.json`, `package-lock.json`, `.oxlintrc.json` and `.oxfmtrc.json`. Expose the non-writing `npm run lint` and writing `npm run lint:fix` for maintained application code, tests and their configuration. Exclude Spec Kit artifacts and generated output. Use `npm ci` and the non-writing check alongside types and tests for clean-checkout PR verification. Review autofix diffs before committing.
+- [ ] T001 Use the Operations scaffold and its pinned dependencies for the guest routes. Verify the app starts against the initialized restaurant.
+- [ ] T002 Build guest views with the shared UI SDK components and CSS theme. Add reusable controls as their first guest interaction needs them. Verify semantics, focus, contrast, target size and reflow on those screens. (FR-11)
+- [ ] T003 Include ordering code and tests in the existing non-writing lint and type checks. Run them against the locked installation.
 
 ## Phase 2 — Operations handoff and local verification foundation
 
@@ -102,7 +102,7 @@ Use the [reviewed specification](spec.md) for guest outcomes, the [plan](plan.md
 
 | Increment | Prerequisite and handoff |
 | --- | --- |
-| Shared scaffold | Ordering does T001–T003 once. Operations can then deliver T004 against the app, with one schema for all four features. T005 uses its initialized file. |
+| Shared scaffold | Operations provides the application and initialized database. T001–T004 consume that handoff. T005 adds the reusable file-backed shift harness. |
 | US1 · Menu and basket | After T004–T005, run the price/time and browser cases on the seeded file. This is the first independently reviewable increment. |
 | US2 · Review and checkout | Use US1's current menu, price math and cart. T016 owns the acceptance transaction and T017 provides its projections. Run the immediate-acceptance and correction cases against real SQLite and the browser now. The follow-up outcome GET in T011 runs with T025 in US3. Staff owns subsequent revisions. Tracking owns the private status endpoint and ongoing refresh. |
 | US3 · Recovery | Build on the US2 decision records and T018's saved attempt. Prove both actions, durable outcomes and fault cases without a live staff UI by controlling committed fixture state. T034 verifies recovery after an actual staff change. |

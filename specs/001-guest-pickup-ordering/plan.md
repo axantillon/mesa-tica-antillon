@@ -44,7 +44,7 @@ One Next.js App Router application serves local browsers and Railway HTTPS from 
 
 ### Shared frontend and development tooling
 
-The guest ordering scaffold owns the shared frontend setup for all four features. Pin Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) as application dependencies and commit the npm lockfile. Build every screen from Mesa Tica components. Keep reusable UI SDK components and their CSS theme in `src/components/ui/`. Add a shared component with its first use. The theme defines typography, spacing, interaction states and focus. Preserve semantic headings, lists, prices and native controls. Keep the menu server-rendered and put browser-dependent interaction in client components. [UI SDK](https://github.com/vercel-labs/ui)
+Operations establishes the application and shared tooling during initial setup. Guest ordering supplies the first menu and checkout components. Pin Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) as application dependencies and commit the npm lockfile. Build every screen from Mesa Tica components. Keep reusable UI SDK components and their CSS theme in `src/components/ui/`. Add a shared component with its first use. The theme defines typography, spacing, interaction states and focus. Preserve semantic headings, lists, prices and native controls. Keep the menu server-rendered and put browser-dependent interaction in client components. [UI SDK](https://github.com/vercel-labs/ui)
 
 Feature code owns decisions about the order. For example, tracking determines whether Ready is current or last known. The shared status component presents the supplied guidance visibly and accessibly. Staff fulfillment owns the cancellation draft and confirmation, while the dialog handles keyboard interaction and focus.
 

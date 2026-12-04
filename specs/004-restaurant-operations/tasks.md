@@ -10,9 +10,18 @@ The [spec](spec.md) sets the required outcomes. The [plan](plan.md), [data model
 
 Record each exercise in `specs/004-restaurant-operations/review-evidence.md` as it runs. Include revision, environment, settings, case, restaurant-local time, observations and unresolved checks. Use isolated local data for setup, repeatability, contention and storage faults. Keep raw credentials, cookie values, checkout secrets and private links in the private test context. Record pickup numbers and link equality for review.
 
+## Implementation order across features
+
+1. Operations builds the application and installation (T001–T008). Exercise setup and verified reopen against an isolated file before handing it to Ordering.
+2. Ordering implements the menu, checkout, recovery and confirmation against that file. Staff then consumes committed tickets. Tracking consumes the private link and recorded lifecycle. Use the feature contracts for local checks until the corresponding producer and consumer are running together.
+3. Finish confirmation return against Tracking’s shared reader, exercise all deferred handoffs on the same order, and complete the Operations shift and recovery exercises. Record hosted and participant evidence under the conditions in the quickstarts. Keep an exercise pending when those conditions are unavailable.
+
 ## Phase 1 — Shared application setup
 
-- [ ] T001 Take the one Node.js 24, TypeScript, Next.js App Router and React application from [Guest Ordering T001–T003](../001-guest-pickup-ordering/tasks.md#phase-1--shared-application-setup). Use its `package.json`, `package-lock.json` and `src/app/layout.tsx`, shared frontend tooling and normal dev, build and start entry points. Run the first setup checks against isolated temporary files without waiting for Ordering T005, whose harness needs an initialized database. Reuse that harness and the shared test commands for the later feature suites. Keep clock, interleaving and selective response controls in the local test harness.
+- [ ] T001 Establish the application scaffold from a fresh checkout. Run the first setup checks against isolated temporary files without waiting for Ordering T005, whose harness needs an initialized database. Reuse that harness and the shared test commands for the later feature suites. Keep clock, interleaving and selective response controls in the local test harness.
+  - Scaffold the single Next.js App Router application in `package.json`, `package-lock.json`, `tsconfig.json` and `src/app/layout.tsx`. Pin Node 24, compatible Next.js, React and TypeScript versions, and Vercel UI SDK dependencies `@ui-sdk/core` and `@ui-sdk/react`. Expose the normal dev, build, start and type-check entry points for all features.
+  - Establish Mesa Tica's shared UI SDK React components and ordinary CSS theme in `src/components/ui/primitives.tsx` and `src/components/ui/theme.css`, used by `src/app/layout.tsx`. Use semantic structure, native labeled controls, visible focus, readable contrast, usable targets, reflow and opaque surfaces. Add reusable components with their first use. Keep decisions about checkout and status in feature code.
+  - Pin and configure Ultracite with Oxlint and Oxfmt in `package.json`, `package-lock.json`, `.oxlintrc.json` and `.oxfmtrc.json`. Expose the non-writing `npm run lint` and writing `npm run lint:fix` for maintained application code, tests and their configuration. Exclude Spec Kit artifacts and generated output. Use `npm ci` and the non-writing check alongside types and tests for clean-checkout PR verification. Review autofix diffs before committing.
 
 ## Phase 2 — Shared installation foundation
 
@@ -71,7 +80,7 @@ Record each exercise in `specs/004-restaurant-operations/review-evidence.md` as 
 
 | Increment | Sequence and handoff |
 | --- | --- |
-| Shared scaffold → first Operations increment | Use T001 once. After T002–T005, deliver explicit setup and verified reopen (T007–T008) and run the applicable T006 checks on disk. This unblocks the consumer features. T009–T011 establish whether a reviewer can use the installation through the documented interfaces. |
+| Application and database foundation | Use T001 once. After T002–T005, deliver explicit setup and verified reopen (T007–T008) and run the applicable T006 checks on disk. This unblocks the consumer features. T009–T011 establish whether a reviewer can use the installation through the documented interfaces. |
 | First shift review | Run T010 with the menu and staff session/queue. Use T013’s setter for the populated repeat in T011 when checkout, staff actions and Tracking also work. |
 | Availability | Run T012’s direct checks against T013’s command, then run the commit-order cases when the checkout writer is ready. T014 uses working checkout correction/retry and fulfillment against its own file. |
 | Interrupted shift | T015 uses the three existing feature boundaries. T016–T017 prepare the decision procedure and baseline observations. T018 → T019 is the full local positive drill. T020 uses independent split-result evidence. T021 reuses T018 → T019 after each reattachment. The availability story’s browser walkthrough is independent of this drill. |

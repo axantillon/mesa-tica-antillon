@@ -12,7 +12,7 @@ Use the [specification](spec.md) for required outcomes, the [plan](plan.md), [re
 
 ## Phase 1 — Shared application setup
 
-- [ ] T001 Use Guest Ordering’s Node 24 Next.js App Router, TypeScript, React and npm scaffold in `package.json` and `src/app/layout.tsx`. Reuse the Vercel UI SDK components and ordinary CSS theme in `src/components/ui/primitives.tsx` and `src/components/ui/theme.css`, plus the configured Ultracite/Oxlint/Oxfmt checks and existing lint, type, build and test commands. [Shared frontend and tooling](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling)
+- [ ] T001 Use Operations’ Node 24 Next.js App Router, TypeScript, React and npm scaffold in `package.json` and `src/app/layout.tsx`. Reuse the Vercel UI SDK components and ordinary CSS theme in `src/components/ui/primitives.tsx` and `src/components/ui/theme.css`, plus the configured Ultracite/Oxlint/Oxfmt checks and existing lint, type, build and test commands. [Shared frontend and tooling](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling)
 
 ## Phase 2 — Local verification and record handoffs
 
@@ -75,7 +75,7 @@ Use the [specification](spec.md) for required outcomes, the [plan](plan.md), [re
 
 | Increment | Start and verify when |
 | --- | --- |
-| Shared setup and foundation | T001–T003 use the Ordering scaffold, the Operations opener/schema and an initialized file. Use committed fixtures shaped like the checkout and staff records while those UI flows are pending. |
+| Shared setup and foundation | T001–T003 use the Operations scaffold, the Operations opener/schema and an initialized file. Use committed fixtures shaped like the checkout and staff records while those UI flows are pending. |
 | C1 · First independently verifiable increment | Prepare T004–T006, then build T007–T009 and run the fixture-backed first Ready view and direct-read/zero-write checks. T010 connects the shared read to Ordering confirmation as soon as its shell and saved receipt are available. Run the direct staff-boundary cases in T004 when Fulfillment’s routes are available. |
 | C2 · Current and last-known view | Prepare T011–T012 using C1’s contract. Add the lifecycle and progress UI in T013–T014 over that read. Run the controlled cases before depending on hosted latency or the staff screen. |
 | C3 · Guidance and live shift | Run T015–T016 with committed snapshots. T017 needs real checkout, saved confirmations, Staff Fulfillment and a reachable origin for the second phone. Share the same real journey with Ordering and Staff review. |
