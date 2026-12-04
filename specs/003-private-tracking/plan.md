@@ -42,7 +42,7 @@ Use English headings for meal and progress, with persistent, adjacent text for s
 
 ## Technical context and project structure
 
-One TypeScript Next.js App Router application on Node 24 serves React, ordinary CSS and same-origin Node route handlers. Use the shared file-backed SQLite database through `node:sqlite`. Local operation uses a configurable file path, host and port. Railway uses one application service, HTTPS and the same schema at `MESA_DB_PATH` on its attached persistent volume. Check that the configured database is usable before treating an absent token as unknown. Service hours govern new orders only.
+One TypeScript Next.js App Router application on Node 24 serves React, ordinary CSS and same-origin Node route handlers. Use the shared file-backed SQLite database through `node:sqlite`. Local operation uses a configurable file path, host and port. Railway uses one application service, HTTPS and the same schema at `MESA_DB_PATH` on its attached persistent volume. Check that the configured database is usable before treating an absent token as unknown. Service hours govern new orders only. Compose the receipt, freshness warning and pickup guidance from the components and theme in the [shared frontend and tooling plan](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling). Keep status and freshness adjacent in visual and spoken reading order.
 
 | Proposed source boundary | Responsibility |
 | --- | --- |

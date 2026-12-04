@@ -40,7 +40,13 @@ Use labeled native controls, visible focus, a logical reading order, text beside
 
 ## Technical context and project structure
 
-One Next.js App Router application serves local browsers and Railway HTTPS from the Node runtime. Proposed baseline is Node 24, TypeScript, React, ordinary CSS and SQLite (`node:sqlite`). Pin compatible framework/runtime versions and the lockfile at implementation. The local database file and Railway volume use the same schema and explicit setup. Mutable menu, checkout and status reads bypass framework and HTTP caches. Build every frontend screen from Mesa Tica’s shared React components. The initial application scaffold pins Vercel UI SDK core and its React adapter. Add reusable components when a screen first needs them, with one CSS theme for typography, spacing, interaction states and focus. Feature components compose those parts into menu rows, kitchen tickets and tracking views. Keep headings, lists and prices semantic within those components. [UI SDK](https://github.com/vercel-labs/ui)
+One Next.js App Router application serves local browsers and Railway HTTPS from the Node runtime. Proposed baseline is Node 24, TypeScript, React, ordinary CSS and SQLite (`node:sqlite`). Pin compatible framework/runtime versions and the lockfile at implementation. The local database file and Railway volume use the same schema and explicit setup. Mutable menu, checkout and status reads bypass framework and HTTP caches.
+
+### Shared frontend and development tooling
+
+Build every frontend screen from Mesa Tica’s shared React components. The initial application scaffold pins Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) in the npm lockfile. Add reusable components when a screen first needs them, with one CSS theme for typography, spacing, interaction states and focus. Feature components compose those parts into menu rows, kitchen tickets and tracking views. Keep headings, lists and prices semantic within those components. [UI SDK](https://github.com/vercel-labs/ui)
+
+The same scaffold configures Ultracite with Oxlint for linting and Oxfmt for formatting. Pin the development dependencies and commit the lockfile. Expose `npm run lint` for the non-writing `ultracite check` and `npm run lint:fix` for `ultracite fix`. Use this single configuration across features. Run the non-writing check alongside type checking and tests in implementation PRs. Review autofix diffs before committing. [Ultracite for Codex](https://www.ultracite.ai/agents/codex)
 
 Proposed source layout at repository root:
 

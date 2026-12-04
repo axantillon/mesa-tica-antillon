@@ -43,7 +43,7 @@ If Elena marks the Preparing meal Ready while Luis is typing, his original confi
 
 ## Technical context and ownership
 
-One Next.js App Router application on Node 24 serves same-origin React pages and route handlers locally and on one Railway service. Use TypeScript, ordinary CSS and the shared SQLite file through `node:sqlite`. Keep transactions short and synchronous. Configure the local path or the file on the attached persistent volume via the same `MESA_DB_PATH` setting. Use tablet and desktop browsers, English labels, whole CRC amounts and America/Costa_Rica dates and times. [Guest plan](../001-guest-pickup-ordering/plan.md) · [Design decisions](research.md)
+One Next.js App Router application on Node 24 serves same-origin React pages and route handlers locally and on one Railway service. Use TypeScript, ordinary CSS and the shared SQLite file through `node:sqlite`. Keep transactions short and synchronous. Configure the local path or the file on the attached persistent volume via the same `MESA_DB_PATH` setting. Build staff sign-in, queue, detail and cancellation views with the components and theme in the [shared frontend and tooling plan](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling). Use tablet and desktop browsers, English labels, whole CRC amounts and America/Costa_Rica dates and times. [Guest plan](../001-guest-pickup-ordering/plan.md) · [Design decisions](research.md)
 
 | Boundary | Responsibility and proposed source location |
 | --- | --- |

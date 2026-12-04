@@ -27,7 +27,7 @@ Submit a distinct checkout and wait for the guest's new number. Only then initia
 
 | Area | Planned design |
 | --- | --- |
-| Application | One TypeScript Next.js App Router app on Node.js 24, React and ordinary CSS. Keep the existing same-origin guest, staff and tracking contracts. Pin compatible dependencies and runtime during implementation. |
+| Application | One TypeScript Next.js App Router app on Node.js 24, React and ordinary CSS. Use the [shared frontend and tooling plan](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling) for app-facing views. Operator setup and availability commands remain shell interfaces. Keep the existing same-origin guest, staff and tracking contracts. Pin compatible dependencies and runtime during implementation. |
 | Storage | Shared file-backed SQLite via `node:sqlite`. Short transactions, bounded write contention, durable commits and one copy of accepted orders. |
 | Environments | Local loopback HTTP with configurable listener, port, origin and data path. Railway runs one application instance with one persistent volume and public HTTPS. |
 | Verification | Review file-backed route and transaction behavior, browser workflows, independent hosted restart and redeploy drills, and an observed unaided walkthrough. Five minutes is the proposed routine-restart target. |
