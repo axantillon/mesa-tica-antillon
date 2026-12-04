@@ -13,7 +13,7 @@ Checkout issues the shareable `/track#<token>` link. The browser loads a public 
 
 Helen leaves the page open. It first says “Checking your order.” Each successful check shows the recorded status, its next step and the date and time of that read together. Label the separate meal timestamp “Order submitted.” When staff mark the meal Preparing, the next successful check explains that the kitchen is working and Helen should keep waiting.
 
-Poll on opening and two seconds after each settled attempt, including failed checks and checks of final orders. Use one timer and one active request, with a four-second deadline. Check immediately on reconnection or return to a visible page. The browser can throttle background timers. This design reuses the initial GET for all updates and gives the five-second target room for a database read and rendering. Measure that margin under load. [Alternatives and rationale](research.md)
+Poll on opening and two seconds after each settled attempt, including failed checks and checks of final orders. Use one timer and one active request, with a four-second deadline. Check immediately on reconnection or return to a visible page. If checks stopped while the page was hidden, label the retained status and instructions as last known on return, including while that first read is pending. The browser can throttle background timers. This design reuses the initial GET for all updates and gives the five-second target room for a database read and rendering. Measure that margin under load. [Alternatives and rationale](research.md)
 
 | What happened on this link | What Helen sees and hears |
 | --- | --- |
