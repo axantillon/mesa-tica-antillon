@@ -3,6 +3,10 @@
 Mesa Tica is a pickup-ordering app for a fictional restaurant. Guests order and pay at collection,
 staff manage fulfillment, and customers follow their orders through private tracking links.
 
+## Local review
+
+The [operations quickstart](specs/004-restaurant-operations/quickstart.md#1-open-the-restaurant) describes the planned setup from a fresh checkout. Once the app is implemented, first local setup will generate two employee accounts. From the project root, run `cat .local/staff-accounts.txt` to see both sign-ins and open `http://127.0.0.1:3000/staff` to use either one.
+
 ## Product and design
 
 1. Start with the [user stories](context/user-stories.md) for the scope of each workflow.
