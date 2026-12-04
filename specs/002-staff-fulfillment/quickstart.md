@@ -9,11 +9,11 @@ Use Node 24, npm, a new writable directory, two independent staff browser profil
 ```sh
 export MESA_DB_PATH="$PWD/.local/staff-review/mesa.sqlite"
 npm ci
-npm run db:init
+npm run db:init -- --new
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Use the [operations setup](../004-restaurant-operations/spec.md) to obtain two distinct local sign-ins. Open the guest menu at `http://localhost:3000/` and staff at `http://localhost:3000/staff`. Sign in as Luis and Elena in separate profiles. First verify a successful empty Active and All queue, then place orders during configured service hours. Save their actual numbers and private links in the guest test profile. For repeated tests, use a fresh file-backed fixture and a controlled server clock. The test harness can order or delay responses, discard one **after commit**, withhold selected GETs or fail a transaction before commit. Keep fault injection out of deployed routes.
+Use the [operations setup](../004-restaurant-operations/spec.md) to obtain two distinct local sign-ins. Open the guest menu at `http://127.0.0.1:3000/` and staff at `http://127.0.0.1:3000/staff`. Sign in as Luis and Elena in separate profiles. First verify a successful empty Active and All queue, then place orders during configured service hours. Save their actual numbers and private links in the guest test profile. For repeated tests, use a fresh file-backed fixture and a controlled server clock. The test harness can order or delay responses, discard one **after commit**, withhold selected GETs or fail a transaction before commit. Keep fault injection out of deployed routes.
 
 Proposed automated entry points are `npm test` for SQLite and direct route tests and `npm run test:e2e` for browser exercises. These commands become runnable with implementation. Record environment, build, starting state, actual observations and failures for each run. [Ordering quickstart](../001-guest-pickup-ordering/quickstart.md)
 
