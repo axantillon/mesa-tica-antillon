@@ -10,9 +10,11 @@ After checkout accepts an order, start a fresh authorized read of the matching q
 
 Use the [reviewed spec](spec.md) for behavior and success criteria, the [plan](plan.md), [research](research.md), [data model](data-model.md) and [staff contract](contracts/fulfillment.md) for implementation, and the [quickstart](quickstart.md) for fixtures, procedures and sample sizes. `[P]` marks work that can be prepared independently in separate files once its prerequisites exist. The phases identify locally reviewable increments. Run cross-feature checks when the prerequisites in the dependency table are ready. Paths under `src/` and `tests/` are proposed locations within the shared application.
 
+See the [implementation order across features](../004-restaurant-operations/tasks.md#implementation-order-across-features) for entry conditions and deferred integration checks.
+
 ## Phase 1 — Setup and upstream handoffs
 
-- [ ] T001 Consume Guest Ordering’s single Node 24 Next.js App Router scaffold, Vercel UI SDK React components, ordinary CSS theme and Ultracite checks in `package.json`, `src/app/layout.tsx`, `src/components/ui/primitives.tsx` and `src/components/ui/theme.css`. Use its existing non-writing `npm run lint`, type, build and test entry points. [Shared frontend and tooling](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling)
+- [ ] T001 Consume Operations’ single Node 24 Next.js App Router scaffold, Vercel UI SDK React components, ordinary CSS theme and Ultracite checks in `package.json`, `src/app/layout.tsx`, `src/components/ui/primitives.tsx` and `src/components/ui/theme.css`. Use its existing non-writing `npm run lint`, type, build and test entry points. [Shared frontend and tooling](../001-guest-pickup-ordering/plan.md#shared-frontend-and-development-tooling)
 - [ ] T002 Use Operations’ initialized SQLite file through `src/db/` and its provisioned Luis and Elena accounts. Confirm the configured `MESA_DB_PATH`, verified existing-file opening, shared order/event/session tables, credential verifier compatibility, restaurant settings, foreign keys, durable commits and bounded lock wait. Staff consume checkout’s accepted ticket, lines, Received revision 0 and opening event in `src/orders/accepted-order.ts`. Use schema-compatible committed fixtures until the checkout route is available. [Operations setup](../004-restaurant-operations/contracts/operations.md#setup-and-runtime) · [Checkout data model](../001-guest-pickup-ordering/data-model.md)
 
 ## Phase 2 — Foundation for local verification
@@ -84,7 +86,7 @@ Use the [reviewed spec](spec.md) for behavior and success criteria, the [plan](p
 
 | Increment | Start and verify when |
 | --- | --- |
-| Foundation | T001 consumes Guest Ordering’s scaffold, UI SDK, theme and tooling. T002 consumes the Operations installation and accounts. T003 uses that file. The local story suites can start with committed fixtures shaped like checkout’s order and opening event. |
+| Foundation | T001 consumes Operations’ scaffold, UI SDK, theme and tooling. T002 consumes the Operations installation and accounts. T003 uses that file. The local story suites can start with committed fixtures shaped like checkout’s order and opening event. |
 | US1 · Find work | Prepare T004–T005, build T006–T011, and run the session and queue cases immediately. Exercise coworker-driven row changes with the shared file locally and rerun them through the real staff writer after T016. Finish the direct detail/change authority checks as those routes land. This is the first usable staff checkpoint. |
 | US2 · Prepare and hand over | Use US1’s authenticated views, queue return and refresh. Prepare T012–T014, then build T015–T018 and run detail, handoff and full lifecycle checks. The cancellation edge is testable through the direct route before the dialog lands in US3. |
 | US3 · Tell coworkers and the guest | Prepare T019–T021 using the same file-backed mechanism and separate staff sessions. Build T022–T024 on the revision-guarded writer, coherent history read and per-sign-in view checks. Run draft, conflict and lost-outcome checks locally. Real guest visibility requires T025. |
