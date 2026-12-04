@@ -9,7 +9,7 @@ Use Node 24 with npm, a new writable data directory, the configured demo restaur
 ```sh
 export MESA_DB_PATH="$PWD/.local/tracking-review/mesa.sqlite"
 npm ci
-npm run db:init
+npm run db:init -- --new
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 

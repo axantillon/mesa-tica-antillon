@@ -9,11 +9,11 @@ Use Node.js 24, npm, a writable local directory and two independent browser prof
 ```sh
 export MESA_DB_PATH="$PWD/.local/guest-review/mesa.sqlite"
 npm ci
-npm run db:init
+npm run db:init -- --new
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Open http://localhost:3000. Setup should create the supplied nine dishes, local hours and zero orders. Use the operations setup contract for the installation identity and staff test access. Run the ordinary UI journey during local service hours. For repeatable boundary cases the integration/browser harness starts a test-only instance with an injected server clock and a temporary copy of the fixture database. Provide controls in the test harness for changing a dish, delaying requests and discarding **a response after commit**. Keep these controls out of deployed routes.
+Open http://127.0.0.1:3000. Setup should create the supplied nine dishes, local hours and zero orders. Use the operations setup contract for database setup and staff test access. Run the ordinary UI journey during local service hours. For repeatable boundary cases the integration/browser harness starts a test-only instance with an injected server clock and a temporary copy of the fixture database. Provide controls in the test harness for changing a dish, delaying requests and discarding **a response after commit**. Keep these controls out of deployed routes.
 
 Planned automated entry points are `npm test` (price/time logic and transactions against real SQLite) and `npm run test:e2e` (browser scenarios below). For offline reload and production serving, also run `npm run build` and `npm run start -- --hostname 127.0.0.1 --port 3000` against the same prepared data after stopping the dev server. During ordering development, inspect committed tickets through a read-only database connection. Once the other features are available, make a fresh authorized queue read, open its ticket by pickup number, and separately open the issued tracking link as a guest. Compare the accepted meal, total and status for that order. Record each handoff as verified only after observing it through the receiving feature.
 
