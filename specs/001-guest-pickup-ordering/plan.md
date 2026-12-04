@@ -44,7 +44,7 @@ One Next.js App Router application serves local browsers and Railway HTTPS from 
 
 ### Shared frontend and development tooling
 
-Operations establishes the application and shared tooling during initial setup. Guest ordering supplies the first menu and checkout components. Pin Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) as application dependencies and commit the npm lockfile. Build every screen from Mesa Tica components. Keep reusable UI SDK components and their CSS theme in `src/components/ui/`. Add a shared component with its first use. The theme defines typography, spacing, interaction states and focus. Preserve semantic headings, lists, prices and native controls. Keep the menu server-rendered and put browser-dependent interaction in client components. [UI SDK](https://github.com/vercel-labs/ui)
+Guest Ordering establishes the application and shared tooling during initial setup. Guest ordering supplies the first menu and checkout components. Pin Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) as application dependencies and commit the npm lockfile. Build every screen from Mesa Tica components. Keep reusable UI SDK components and their CSS theme in `src/components/ui/`. Add a shared component with its first use. The theme defines typography, spacing, interaction states and focus. Preserve semantic headings, lists, prices and native controls. Keep the menu server-rendered and put browser-dependent interaction in client components. [UI SDK](https://github.com/vercel-labs/ui)
 
 Feature code owns decisions about the order. For example, tracking determines whether Ready is current or last known. The shared status component presents the supplied guidance visibly and accessibly. Staff fulfillment owns the cancellation draft and confirmation, while the dialog handles keyboard interaction and focus.
 
@@ -63,7 +63,7 @@ public/                public offline shell for pending checkout and saved confi
 tests/                 price/time units, real SQLite integration, browser journeys
 ```
 
-One developer can inspect review, the transaction and the receipt in sequence. Operations supplies restaurant initialization, menu availability and storage readiness. Staff fulfillment consumes the committed ticket. Private tracking owns current reads and ongoing refresh. See the [interface contracts](contracts/ordering.md), [data model](data-model.md) and [design decisions](research.md).
+One developer can inspect review, the transaction and the receipt in sequence. Ordering builds the shared local installation against the Operations contract. Operations completes the operator diagnostics, availability command and hosted configuration and verifies shift readiness. Staff fulfillment consumes the committed ticket. Private tracking owns current reads and ongoing refresh. See the [interface contracts](contracts/ordering.md), [data model](data-model.md) and [design decisions](research.md).
 
 ## Constitution check
 
