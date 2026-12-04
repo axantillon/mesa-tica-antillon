@@ -6,45 +6,30 @@ These are planned implementation-review exercises. The commands and browser path
 
 ### Fresh checkout and empty restart · FR-01, FR-02 · SC-01
 
-Start in a fresh checkout with the local defaults and no Mesa Tica settings in the shell. Run `npm ci`. The first setup only needs locally generated passwords. The following planned setup commands use a private file to retain them before the database is created.
+Start in a fresh checkout with the local defaults and no Mesa Tica settings in the shell. Run the planned commands from the project root.
 
 ```sh
-mesa_profile=default
-(
-  set -eu
-  umask 077
-  mkdir -p ".local/$mesa_profile"
-  set -C
-  {
-    printf 'export MESA_LUIS_PASSWORD=%s\n' "$(node -p "require('node:crypto').randomBytes(24).toString('hex')")"
-    printf 'export MESA_ELENA_PASSWORD=%s\n' "$(node -p "require('node:crypto').randomBytes(24).toString('hex')")"
-  } > ".local/$mesa_profile/staff.env"
-  . ".local/$mesa_profile/staff.env"
-  npm run db:init -- --new
-)
-```
-
-After setup succeeds, check the database and start the app.
-
-```sh
+npm ci
+npm run db:init -- --new
 npm run db:status
 npm run dev
 ```
 
-Open the menu at `http://127.0.0.1:3000/` and staff sign-in at `http://127.0.0.1:3000/staff`. Obtain the separate `luis` and `elena` passwords from `.local/default/staff.env` using a private editor. Keep the file readable only by its owner and keep it out of review captures. [Command and settings contract](contracts/operations.md#setup-and-runtime)
+First setup reports the database path and the private file containing the two generated local sign-ins. Open that file with a private editor. Open the menu at `http://127.0.0.1:3000/` and staff sign-in at `http://127.0.0.1:3000/staff`. Keep the credentials out of review captures. [Command and settings contract](contracts/operations.md#setup-and-runtime)
 
 1. Compare the English public menu row by row with the supplied identity, pickup instructions, demo contact label, categories and order, descriptions, whole-colón prices and all nine flags. Fish casado remains visible and unavailable. Match the restaurant-local 10:00 AM–9:00 PM schedule. [Supplied restaurant and menu](../../context/restaurant-and-menu.md)
 2. Sign in with each account separately and sign out. Before placing any order, stop the process and start it again with the same data path. Verify the menu still matches and both passwords still work. Initiate a current All read. Verify its successful check time and zero rows. Record what the reviewer uses to identify a healthy result.
 
 ### Nondefault configuration and populated repeat · FR-01, FR-02, FR-05 · SC-01, SC-05
 
-Stop the default process. In a separate shell, set these values, run the first-setup block with `mesa_profile=alternate`, and start the app with those settings. In each new terminal, apply the same exports.
+Stop the default process. In a separate shell, set these values, create the data directory, then repeat the same setup, status and start commands. Use the credentials file reported for this run. In each new terminal, apply the same exports.
 
 ```sh
 export MESA_HOST=localhost
 export PORT=3101
 export MESA_PUBLIC_ORIGIN=http://localhost:3101
-export MESA_DB_PATH="$PWD/.local/alternate/data/mesa.sqlite"
+export MESA_DB_PATH="$PWD/.local/alternate/mesa.sqlite"
+mkdir -p -m 700 .local/alternate
 ```
 
 1. Open the menu and staff sign-in at the configured origin and verify the diagnostic reports the chosen database path. During open hours accept one Chicken casado from this origin. Record the accepted number, time, meal, total and checkout result. Keep the confirmation and its original private link in the guest profile. Sign in over local HTTP as Luis and move it to Preparing. Sign out. Sign in as Elena, mark it Ready and sign out. Verify each change, employee and restaurant-local time.

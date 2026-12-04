@@ -8,7 +8,7 @@
 
 ## Provision two staff accounts at first setup
 
-**Decision.** Use the existing staff account model, with distinct Luis and Elena identities and equal fulfillment permissions. First setup consumes two independently generated passwords from private provisioning input and stores salted verifiers in the seed transaction. Ordinary startup and repeated setup need no bootstrap passwords. The local reviewer generates and retains both in an owner-only file before setup. The Railway operator provides them temporarily from a trusted shell on the deployed service.
+**Decision.** Use the existing staff account model, with distinct Luis and Elena identities and equal fulfillment permissions. First setup consumes two independently generated passwords from private provisioning input and stores salted verifiers in the seed transaction. Ordinary startup and repeated setup need no bootstrap passwords. The setup command generates and retains both in an owner-only file for the default local walkthrough. The reviewer can open the file path reported on success. The Railway operator provides them temporarily from a trusted shell on the deployed service.
 
 **Rationale.** FR-01 and FR-02 require reproducible provisioning without a hosted account or tracked passwords, and continued access to the same identities and verifiers after repeat setup. The shared fulfillment session and attributed history make the two identities observable. [Staff session contract](../002-staff-fulfillment/contracts/fulfillment.md#session-and-request-boundary)
 
