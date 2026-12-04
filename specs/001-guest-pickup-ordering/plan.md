@@ -40,10 +40,21 @@ Use labeled native controls, visible focus, a logical reading order, text beside
 
 ## Technical context and project structure
 
-One Next.js App Router application serves local browsers and Railway HTTPS from the Node runtime. Proposed baseline is Node 24, TypeScript, React, ordinary CSS and SQLite (`node:sqlite`). Pin compatible framework/runtime versions and the lockfile at implementation. The local database file and Railway volume use the same schema and explicit setup. Mutable menu, checkout and status reads bypass framework and HTTP caches. Proposed source layout at repository root:
+One Next.js App Router application serves local browsers and Railway HTTPS from the Node runtime. Proposed baseline is Node 24, TypeScript, React, ordinary CSS and SQLite (`node:sqlite`). Pin compatible framework/runtime versions and the lockfile at implementation. The local database file and Railway volume use the same schema and explicit setup. Mutable menu, checkout and status reads bypass framework and HTTP caches.
+
+### Shared frontend and development tooling
+
+The guest ordering scaffold owns the shared frontend setup for all four features. Pin Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) as application dependencies and commit the npm lockfile. Build every screen from Mesa Tica components. Keep reusable UI SDK components and their CSS theme in `src/components/ui/`. Add a shared component with its first use. The theme defines typography, spacing, interaction states and focus. Preserve semantic headings, lists, prices and native controls. Keep the menu server-rendered and put browser-dependent interaction in client components. [UI SDK](https://github.com/vercel-labs/ui)
+
+Feature code owns decisions about the order. For example, tracking determines whether Ready is current or last known. The shared status component presents the supplied guidance visibly and accessibly. Staff fulfillment owns the cancellation draft and confirmation, while the dialog handles keyboard interaction and focus.
+
+Configure Ultracite once in the same scaffold, with Oxlint for linting and Oxfmt for formatting. Pin the development dependencies. Expose `npm run lint` for the non-writing `ultracite check` and `npm run lint:fix` for `ultracite fix`. Scope both commands to maintained application code, tests and their configuration so they preserve the Spec Kit artifacts and generated build output. From a clean checkout, PR verification uses `npm ci` and runs the non-writing check alongside type checking and tests. Review autofix diffs before committing. [Ultracite for Codex](https://www.ultracite.ai/agents/codex)
+
+Proposed source layout at repository root:
 
 ```text
 src/app/               menu, cart, review and confirmation pages, same-origin route handlers
+src/components/ui/     shared UI SDK components, React adapter integration and theme
 src/ordering/          guest components, browser state, price math and checkout transaction
 src/restaurant/        shared restaurant/menu reads and opening policy
 src/orders/            accepted ticket and guest-facing order projections
