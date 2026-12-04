@@ -45,6 +45,8 @@ mkdir -p -m 700 .local/alternate
 3. Restart with the same data. Verify a fresh menu still shows the chicken sold out. Run `npm run menu:availability -- chicken-casado available` twice and verify the name and available state both times. Check the next menu allows adding chicken and the setter created zero tickets.
 4. Replay the same valid original checkout request in the controlled browser test after availability returns. Verify the original correction and zero new tickets. Deliberately review and submit a fresh basket with chicken. Verify a current All read contains one new Received ticket. Try the availability action without operator shell access from guest, tracking and ordinary staff contexts and check that the stored flag and tickets remain the same. [Availability contract](contracts/operations.md#change-availability)
 
+In the file-backed check, race a new, otherwise valid checkout with selling out its available dish during open hours. Control the write order on separate connections. If checkout commits first, expect one fulfillable ticket at the reviewed price even after the sellout. If the sellout commits first, expect a recorded correction and zero tickets for that attempt. In both runs the next menu read shows sold out. Use the same basket so only the order of the writes changes.
+
 ## 3. Run an interrupted shift
 
 **FR-06, FR-07 · SC-03.** Use the following sequence for each controlled interruption. Use a different original and new order in every run.
@@ -97,7 +99,7 @@ Observe whether the reviewer reports **receipt confirmed, ticket missing from th
 
 ## 6. Capture review evidence
 
-Use `npm test` for planned time, no-create SQLite opening, initialization/repeat, concurrency and session/route checks. Use `npm run test:e2e` for the browser flows and controlled response variants. Exercise missing, zero-byte and incompatible storage in file-backed tests. Include both orderings of a concurrent setter and checkout. Browser and hosted observations establish their own claims.
+Use `npm test` for planned time, no-create SQLite opening, initialization/repeat, concurrency and session/route checks. Use `npm run test:e2e` for the browser flows and controlled response variants. Exercise missing, zero-byte and incompatible storage in file-backed tests. Browser and hosted observations establish their own claims.
 
 Give the unaided reviewer only the setup instructions, operation commands and operator walkthrough. Observe what they infer and what they do before giving help. Record any hesitation, wrong action or assistance at staff access and the healthy empty queue, the setter confirmation and basket correction, scheduled closure and outage, both storage diagnostics and reattachment, the original ticket and link reconciliation, and the two split results. Repeat observable queue warnings, correction and recovery steps with keyboard and screen-reader use. Record the result of each observed attempt.
 
