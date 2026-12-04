@@ -44,9 +44,11 @@ One Next.js App Router application serves local browsers and Railway HTTPS from 
 
 ### Shared frontend and development tooling
 
-Build every frontend screen from Mesa Tica’s shared React components. The initial application scaffold pins Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) in the npm lockfile. Add reusable components when a screen first needs them, with one CSS theme for typography, spacing, interaction states and focus. Feature components compose those parts into menu rows, kitchen tickets and tracking views. Keep headings, lists and prices semantic within those components. [UI SDK](https://github.com/vercel-labs/ui)
+The guest ordering scaffold owns the shared frontend setup for all four features. Pin Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`) as application dependencies and commit the npm lockfile. Build every screen from Mesa Tica components. Keep reusable UI SDK components and their CSS theme in `src/components/ui/`. Add a shared component with its first use. The theme defines typography, spacing, interaction states and focus. Preserve semantic headings, lists, prices and native controls. Keep the menu server-rendered and put browser-dependent interaction in client components. [UI SDK](https://github.com/vercel-labs/ui)
 
-The same scaffold configures Ultracite with Oxlint for linting and Oxfmt for formatting. Pin the development dependencies and commit the lockfile. Expose `npm run lint` for the non-writing `ultracite check` and `npm run lint:fix` for `ultracite fix`. Use this single configuration across features. Run the non-writing check alongside type checking and tests in implementation PRs. Review autofix diffs before committing. [Ultracite for Codex](https://www.ultracite.ai/agents/codex)
+Feature code owns decisions about the order. For example, tracking determines whether Ready is current or last known. The shared status component presents the supplied guidance visibly and accessibly. Staff fulfillment owns the cancellation draft and confirmation, while the dialog handles keyboard interaction and focus.
+
+Configure Ultracite once in the same scaffold, with Oxlint for linting and Oxfmt for formatting. Pin the development dependencies. Expose `npm run lint` for the non-writing `ultracite check` and `npm run lint:fix` for `ultracite fix`. Scope both commands to maintained application code, tests and their configuration so they preserve the Spec Kit artifacts and generated build output. From a clean checkout, PR verification uses `npm ci` and runs the non-writing check alongside type checking and tests. Review autofix diffs before committing. [Ultracite for Codex](https://www.ultracite.ai/agents/codex)
 
 Proposed source layout at repository root:
 
