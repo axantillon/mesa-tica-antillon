@@ -25,14 +25,17 @@ export const test = base.extend<{ shift: Shift; origin: string }>({
 });
 export { expect };
 
-export async function chooseLunch(page: Page, origin: string) {
+export async function chooseLunch(page: Page, origin: string, quantities = { chicken: 2, tea: 1 }) {
   await page.goto(origin);
-  await page.getByRole("button", { name: "Add Chicken casado" }).click();
-  await page.getByRole("button", { name: "Add Chicken casado" }).click();
-  await page.getByRole("button", { name: "Add Iced tea" }).click();
+  for (let i = 0; i < quantities.chicken; i++)
+    await page.getByRole("button", { name: "Add Chicken casado" }).click();
+  for (let i = 0; i < quantities.tea; i++)
+    await page.getByRole("button", { name: "Add Iced tea" }).click();
   await page.getByRole("link", { name: "Cart", exact: true }).click();
-  await expect(page.getByLabel("Quantity for Chicken casado")).toHaveValue("2");
-  await expect(page.getByLabel("Quantity for Iced tea")).toHaveValue("1");
+  await expect(page.getByLabel("Quantity for Chicken casado")).toHaveValue(
+    String(quantities.chicken),
+  );
+  await expect(page.getByLabel("Quantity for Iced tea")).toHaveValue(String(quantities.tea));
   await page.getByRole("button", { name: "Review order" }).click();
   await expect(page.getByText("Due at pickup", { exact: true })).toBeVisible();
 }

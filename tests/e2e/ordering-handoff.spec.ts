@@ -1,81 +1,9 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import type { Accepted, AcceptedLine, GuestSummary, Status } from "../../src/ordering/types.ts";
+import type { Accepted, GuestSummary, Status } from "../../src/ordering/types.ts";
 import { test, expect, chooseLunch, placeAndCapture } from "../support/browser-shift.ts";
-import { closedTime } from "../support/shift.ts";
-
-type StaffRow = { id: string; pickupNumber: string; status: Status };
-type StaffDetail = StaffRow & {
-  submittedAt: string;
-  lines: AcceptedLine[];
-  totalCRC: number;
-  revision: number;
-  history: { revision: number; status: Status; occurredAt: string; source: string }[];
-};
-
-async function staffLogin(
-  request: APIRequestContext,
-  origin: string,
-  root: string,
-  login: "luis" | "elena",
-) {
-  const file = readFileSync(join(root, ".local", "staff-accounts.txt"), "utf8");
-  const password = file
-    .split("\n")
-    .find((line) => line.startsWith(`${login}: `))
-    ?.split(": ")[1];
-  if (!password) throw new Error("Isolated employee credentials unavailable");
-  const result = await request.post(origin + "/api/staff/session", {
-    headers: { Origin: origin },
-    data: { login, password },
-  });
-  expect(result.status()).toBe(200);
-  const { sessionId } = await result.json();
-  expect(typeof sessionId).toBe("string");
-  return sessionId as string;
-}
-
-async function kitchen(
-  request: APIRequestContext,
-  origin: string,
-  accepted: Accepted,
-  status: Status,
-) {
-  const response = await request.get(origin + "/api/staff/orders?filter=All");
-  expect(response.status()).toBe(200);
-  const queue = await response.json();
-  expect(queue.filter).toBe("All");
-  expect(Number.isFinite(Date.parse(queue.checkedAt))).toBe(true);
-  const rows = (queue.rows as StaffRow[]).filter(
-    (row) => row.pickupNumber === accepted.summary.pickupNumber,
-  );
-  expect(rows).toHaveLength(1);
-  expect(rows[0].status).toBe(status);
-  const detailResponse = await request.get(`${origin}/api/staff/orders/${rows[0].id}`);
-  expect(detailResponse.status()).toBe(200);
-  const detail: StaffDetail = await detailResponse.json();
-  expect(detail.submittedAt).toBe(accepted.summary.submittedAt);
-  expect(detail.lines).toEqual(accepted.summary.lines);
-  expect(detail.totalCRC).toBe(accepted.summary.totalCRC);
-  expect(detail.history.filter((event) => event.revision === 0)).toEqual([
-    expect.objectContaining({
-      revision: 0,
-      status: "Received",
-      occurredAt: accepted.summary.submittedAt,
-      source: "checkout",
-    }),
-  ]);
-  expect(detail.status).toBe(status);
-  const serialized = JSON.stringify([queue, detail]);
-  expect(
-    /trackingToken|trackingUrl|attemptSecret|attemptDigest|checkoutDigest/i.test(serialized),
-  ).toBe(false);
-  expect(serialized.includes(new URL(accepted.trackingUrl).hash.slice(1))).toBe(false);
-  return detail;
-}
+import { closedTime, lateTime } from "../support/shift.ts";
+import { apiSignIn, kitchen } from "../support/staff-browser.ts";
 
 async function advance(
   request: APIRequestContext,
@@ -134,17 +62,16 @@ test("T033 · authorized All and ticket comparison after receipt, advance and me
   origin,
   shift,
 }) => {
-  test.skip(process.env.MESA_HANDOFF_STAFF !== "1", "Enable when Staff routes are available.");
   const staff = await browser.newContext();
   try {
-    const session = await staffLogin(staff.request, origin, shift.root, "luis");
+    const session = await apiSignIn(staff, origin, shift, "luis");
     await chooseLunch(page, origin);
     const accepted = await placeAndCapture(page);
-    const ticket = await kitchen(staff.request, origin, accepted, "Received");
+    const ticket = await kitchen(staff, origin, accepted, "Received");
     await advance(staff.request, origin, ticket.id, session, 0, "Preparing");
-    await kitchen(staff.request, origin, accepted, "Preparing");
+    await kitchen(staff, origin, accepted, "Preparing");
     shift.setPrice("chicken-casado", 4650);
-    const updated = await kitchen(staff.request, origin, accepted, "Preparing");
+    const updated = await kitchen(staff, origin, accepted, "Preparing");
     expect(updated.history).toHaveLength(2);
     expect(updated.revision).toBe(1);
   } finally {
@@ -162,10 +89,11 @@ test("T034 · actual private links, separate repeat order, post-close recovery a
     process.env.MESA_HANDOFF_TRACKING !== "1",
     "Enable when Staff and Tracking routes are available.",
   );
+  shift.setClock(lateTime);
   const staff = await browser.newContext();
   const visitor = await browser.newContext();
   try {
-    const session = await staffLogin(staff.request, origin, shift.root, "elena");
+    const session = await apiSignIn(staff, origin, shift, "elena");
     await chooseLunch(page, origin);
     const first = await placeAndCapture(page);
     const receiptUrl = page.url();
@@ -186,11 +114,11 @@ test("T034 · actual private links, separate repeat order, post-close recovery a
       const failure = await invalid.json();
       expect("pickupNumber" in failure).toBe(false);
     }
-    const ticket = await kitchen(staff.request, origin, first, "Received");
+    const ticket = await kitchen(staff, origin, first, "Received");
     await advance(staff.request, origin, ticket.id, session, 0, "Preparing");
     await progress(guest, origin, first, "Preparing");
     await advance(staff.request, origin, ticket.id, session, 1, "Ready");
-    const secondTicket = await kitchen(staff.request, origin, second, "Received");
+    const secondTicket = await kitchen(staff, origin, second, "Received");
     shift.setClock(closedTime);
     const ready = await progress(guest, origin, first, "Ready");
     expect(ready.guidance).toContain(first.summary.pickupNumber);
@@ -228,9 +156,10 @@ test("T034 · an accepted attempt advanced to Ready after close recovers current
     process.env.MESA_HANDOFF_TRACKING !== "1",
     "Enable when Staff and Tracking routes are available.",
   );
+  shift.setClock(lateTime);
   const staff = await browser.newContext();
   try {
-    const session = await staffLogin(staff.request, origin, shift.root, "luis");
+    const session = await apiSignIn(staff, origin, shift, "luis");
     await chooseLunch(page, origin);
     let accepted: Accepted | undefined;
     await page.route(
@@ -246,7 +175,7 @@ test("T034 · an accepted attempt advanced to Ready after close recovers current
     await expect(page.getByRole("heading", { name: "Pending order" })).toBeVisible();
     if (!accepted || accepted.outcome !== "accepted")
       throw new Error("Expected committed acceptance");
-    const ticket = await kitchen(staff.request, origin, accepted, "Received");
+    const ticket = await kitchen(staff, origin, accepted, "Received");
     shift.setClock(closedTime);
     await advance(staff.request, origin, ticket.id, session, 0, "Preparing");
     await advance(staff.request, origin, ticket.id, session, 1, "Ready");
