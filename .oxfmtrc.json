@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "public/ordering-assets/**",
+    ".specify/**",
+    ".next/**",
+    "test-results/**",
+    "playwright-report/**",
+    "package-lock.json"
+  ],
+  "printWidth": 100,
+  "sortImports": {},
+  "sortPackageJson": true
+}

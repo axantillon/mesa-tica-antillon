@@ -1,0 +1,40 @@
+{
+  "name": "mesa-tica",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build.mjs --shell-only && node src/operations/launch.ts dev",
+    "build": "node scripts/build.mjs",
+    "start": "node src/operations/launch.ts start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:init": "node src/operations/init.ts",
+    "db:status": "node src/operations/status.ts",
+    "lint": "ultracite check src tests scripts public package.json tsconfig.json next.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
+    "lint:fix": "ultracite fix src tests scripts public package.json tsconfig.json next.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
+    "test": "node --test tests/unit/*.test.ts tests/contract/*.test.ts tests/integration/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
+    "next": "16.5.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "5.9.3",
+    "ultracite": "8.3.2"
+  },
+  "engines": {
+    "node": ">=24.18.0 <25"
+  }
+}
