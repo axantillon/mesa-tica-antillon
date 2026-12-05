@@ -2,9 +2,9 @@ import "./clock.ts";
 import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
-import { openVerified, transaction } from "../../src/db/open.ts";
 import { decideCheckout } from "../../src/ordering/checkout-decision.ts";
 import { readDecision } from "../../src/ordering/read-decision.ts";
+import { setAvailability } from "../../src/restaurant/availability.ts";
 import { digestOf, lunch, newSecret } from "./shift.ts";
 
 process.on(
@@ -35,14 +35,7 @@ process.on(
     }
     try {
       if (input.sellout) {
-        const db = openVerified(undefined, false);
-        try {
-          transaction(db, "write", () =>
-            db.prepare("UPDATE dishes SET available=0 WHERE id='chicken-casado'").run(),
-          );
-        } finally {
-          db.close();
-        }
+        if (!setAvailability("chicken-casado", false)) throw new Error("Dish missing");
         process.send?.({ outcome: "sold-out" });
         return;
       }

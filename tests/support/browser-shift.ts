@@ -37,10 +37,13 @@ export async function chooseLunch(page: Page, origin: string, quantities = { chi
   for (let i = 0; i < quantities.tea; i++)
     await page.getByRole("button", { name: "Add Iced tea" }).click();
   await page.getByRole("link", { name: "Cart", exact: true }).click();
-  await expect(page.getByLabel("Quantity for Chicken casado")).toHaveValue(
-    String(quantities.chicken),
-  );
-  await expect(page.getByLabel("Quantity for Iced tea")).toHaveValue(String(quantities.tea));
+  for (const [name, quantity] of [
+    ["Chicken casado", quantities.chicken],
+    ["Iced tea", quantities.tea],
+  ] as const) {
+    if (quantity)
+      await expect(page.getByLabel(`Quantity for ${name}`)).toHaveValue(String(quantity));
+  }
   await page.getByRole("button", { name: "Review order" }).click();
   await expect(page.getByText("Due at pickup", { exact: true })).toBeVisible();
 }

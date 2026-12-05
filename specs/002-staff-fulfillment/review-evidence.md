@@ -101,3 +101,15 @@ Guest responses excluded staff identity, history and draft data. Terminal guidan
 | T029 | Operations owns the Railway HTTPS installation and intact volume. Use [quickstart §3](quickstart.md#3-what-requires-railway) for the separate restart, redeploy and missing-storage cases. Each drill needs its own full-resumption observation and duration. |
 | T030 | Use [quickstart §5](quickstart.md#5-measure-the-proposed-queue-targets-sc-06) with the integrated Tracking workload. The 2-second and 5-second thresholds and their 95% targets remain unmeasured. |
 | T031 | Local verification, including original-link integration, is recorded here. Add physical-phone, Railway, workload and participant observations when their prerequisites are met. |
+
+## Operations pass handoff (T031)
+
+The [Operations verification record](../004-restaurant-operations/review-evidence.md#original-ticket-and-distinct-checkout)
+adds three isolated production-route drills to the local T025/T026 evidence. Each recovered
+original **001** through the same guest link, attributed Ready to Luis and Collected to Elena,
+and observed a distinct receipt **002** once as Received in All started after confirmation.
+Restart, missing path and zero-byte path have separate results there, along with separate
+omitted-ticket and failed-read trials. The local integrated command results are in the
+[Operations environment record](../004-restaurant-operations/review-evidence.md#environment-and-checks).
+The physical handoff/device, Railway access and volume, timed queue workload and participant
+observations above remain open.

@@ -18,8 +18,9 @@ export function storageDiagnostic(error: unknown, path: string) {
   const detail = error instanceof Error ? error.message : "";
   if (/locked|busy/i.test(detail))
     return `SQLite at ${path} is temporarily busy. Retry the status check.`;
+  if (/^(Set MESA_PUBLIC_ORIGIN|Check MESA_HOST)/.test(detail)) return detail;
   if (/^(SQLite|Required restaurant|The \/data|The resolved|Set MESA_DB_PATH)/.test(detail))
-    return detail;
+    return `SQLite at ${path}: ${detail}`;
   return `SQLite at ${path} is unreadable or incompatible. Check MESA_DB_PATH, its permissions and the original storage.`;
 }
 

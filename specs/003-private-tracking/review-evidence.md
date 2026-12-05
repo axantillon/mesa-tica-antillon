@@ -43,3 +43,13 @@ Keep one sanitized record per run, with the build, environment, device/browser, 
 | T020 reconnection | Record offline and reconnection times, before/after statuses, first current rendered time, warning cleared, and elapsed or missing result. Exercise unchanged Ready, a change while offline, and continued failure after reconnect. Compare successful recovery with the proposed five seconds. Record whether continued failure retains the warning and original check time. | Open. Controlled loopback behavior and hosted timing have separate evidence. |
 | T021 unaided pickup and accessible use | Record first unaided action before prompts, match to original receipt and staff ticket, and any help. For each planned state and failure record device/browser, input mode or screen reader, exact heard words, answered status/freshness/action, missed or obsolete announcements, focus, selection, reading position, contrast, target size, text reflow and display preferences. [Participant procedure](quickstart.md#5-observe-guests--sc-03-and-q-usability-tracking) | Open. Requires unaided participants on phone and desktop and actual speech observations. |
 | T022 phone timing | Record ten anonymized participant IDs, assigned wait/collect/ended state, when the link opens, when both answers are given, both answers, elapsed time, misses and help. Keep all ten in the denominator. Compare with the proposed nine of ten correct and unaided within 15 seconds. | Open. Requires ten participants. |
+
+## Operations pass handoff (T018)
+
+The [Operations verification record](../004-restaurant-operations/review-evidence.md#original-ticket-and-distinct-checkout)
+adds controlled loopback restart, missing-file and zero-byte-file drills. In each isolated run,
+original **001** remained Preparing through restoration, then the unchanged link received
+current Ready with collection and payment guidance and Collected with those prompts gone.
+The guest response omitted staff identity and internal history. New receipt **002** was verified
+through a separate post-confirmation All read in each run. The worksheets above still require
+physical devices, the live Railway service and logs, workload timing and participant observation.

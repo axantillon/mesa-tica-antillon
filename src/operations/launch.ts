@@ -43,7 +43,16 @@ const child = spawn(
     String(config.port),
     ...args.filter((_, index) => !listenerOptions.has(index)),
   ],
-  { stdio: "inherit", env: { ...process.env, MESA_HOST: config.host, PORT: String(config.port) } },
+  {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      MESA_HOST: config.host,
+      PORT: String(config.port),
+      MESA_PUBLIC_ORIGIN: config.origin,
+      MESA_DB_PATH: config.dbPath,
+    },
+  },
 );
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
 child.on("exit", (code) => {

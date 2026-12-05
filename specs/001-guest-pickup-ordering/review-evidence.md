@@ -101,3 +101,12 @@ as a result and omit private values from shared notes.
 | Railway Redeploy | Same fields, recorded independently of Restart. |
 | Q-MENU | Build and host, 15-minute interval, connection speed (at least 10 Mbps), initial 20 active tickets, 20 guests browsing or checking out, 20 open tracking pages, three staff sessions, and 30 distinct valid orders and queue counts. |
 | Each menu navigation | Start time, time until current prices, availability and controls are usable, duration, failure or unfinished outcome, and any lock and memory observation. Report on-time loads divided by all attempted loads, including failures and unfinished loads, against the proposed 95% within two seconds. |
+
+## Operations pass handoff
+
+The [Operations verification record](../004-restaurant-operations/review-evidence.md)
+adds real setter commit-order cases, post-restock retry of a recorded rejection, and two
+separate no-create storage-loss drills. In each storage drill the same saved attempt remained
+pending through failed Check and safe Retry, recovered its original receipt and link after
+reattachment, and a distinct confirmed checkout subsequently appeared once in a current All.
+The Railway and participant requirements in the worksheets above remain open.
