@@ -51,18 +51,28 @@ observation records the receipt, fresh All queue, accepted meal, post-close fulf
 and the repeat comparison after a menu change. The stand-alone Ordering contract exercise
 also passed. [Shared kitchen comparison](../002-staff-fulfillment/review-evidence.md#real-checkout-and-kitchen-handoff)
 
+## Private Tracking handoff (T034)
+
+Passed during the December 4 local Tracking pass. The production browser suite opened the copied
+checkout-issued link and the distinct link from a deliberate repeat in a separate profile. Each
+matched its own accepted meal and the pickup number alone disclosed no order. The same-tab saved
+confirmation issued a network-only check through the active Ordering worker and showed the recorded
+progress. The actual routes covered all five guest statuses, a lost accepted reply recovered as
+Ready after close, stale Ready during a failed return, and a successful refresh to Collected.
+Independent SQLite inspection confirmed that the receipt and tracking GETs preserved both tickets
+and histories. [Shared local evidence and physical-device status](../003-private-tracking/review-evidence.md#browser-integration)
+
 ## Handoff checks still open
 
 | Task | Dependency | Verification asset |
 | --- | --- | --- |
-| T034 | Staff fulfillment and the live Tracking route reader | The same suite checks fresh-profile links, the repeat-order pair, number-only denial, fixed read path, guest-only projection and read-only receipt return. It also checks a confirmed Ready recovery after close. Run with `MESA_HANDOFF_TRACKING=1 npm run test:e2e -- ordering-handoff.spec.ts`. Enabled checks require successful real routes. Tracking will run the integrated checks. |
 | T035 | Unaided keyboard and screen-reader observers, on phone and desktop | [Quickstart §4](quickstart.md#4-observe-accessible-decisions-sc-03) and the observation rows below. |
 | T036 | Operations-provisioned Railway installation with Tracking | [Quickstart §5](quickstart.md#5-record-hosted-evidence-and-proposed-targets) and the hosted observation rows below. |
 | T038 | Integrated Railway service and workload | Q-MENU measurement rows below. |
 | T039 | Ten first-time participants | Q-USABILITY-ORDER measurement rows below. |
 
-The handoff tests use the installed employee sign-ins privately. Production Tracking, hosted
-deployment and participant observations remain open.
+The handoff tests use the installed employee sign-ins privately. Hosted deployment and participant
+observations remain open.
 
 ### Participant and accessibility observations (T035, T039)
 

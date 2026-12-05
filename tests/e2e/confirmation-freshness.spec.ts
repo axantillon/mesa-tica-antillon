@@ -9,6 +9,7 @@ import {
   reply,
   watchCheckout,
 } from "../support/browser-shift.ts";
+import { openOriginal } from "../support/staff-tracking.ts";
 
 test("controlled private replies cover all five states with fixed accepted purchase terms", async ({
   page,
@@ -37,8 +38,12 @@ test("controlled private replies cover all five states with fixed accepted purch
     if (status === "Collected" || status === "Cancelled")
       await expect(progress.getByText(/pay at collection|collect at/i)).toHaveCount(0);
     if (status === "Cancelled") {
-      await expect(progress.getByText(/A power interruption affected the kitchen\./)).toBeVisible();
-      await expect(progress.getByText(/Demo contact — not monitored/)).toBeVisible();
+      await expect(
+        progress.locator("p").filter({ hasText: /A power interruption affected the kitchen\./ }),
+      ).toBeVisible();
+      await expect(
+        progress.locator("p").filter({ hasText: /Demo contact — not monitored/ }),
+      ).toBeVisible();
     }
   }
   expect(shift.snapshot()).toEqual(original);
@@ -158,4 +163,41 @@ test("a definitive invalid-link reply clears a saved Ready status and its instru
       accepted.trackingUrl,
   ).toBe(true);
   expect(shift.snapshot()).toEqual(before);
+});
+
+test("T010 · saved A confirmation stays useful when B’s first standalone check fails", async ({
+  page,
+  origin,
+  shift,
+}) => {
+  await chooseLunch(page, origin);
+  const a = await placeAndCapture(page);
+  const receiptA = page.url();
+  await chooseLunch(page, origin, { chicken: 1, tea: 2 });
+  const b = await placeAndCapture(page);
+  const before = shift.snapshot();
+
+  await page.route("**/api/tracking", (route) => reply(route, { error: "unavailable" }, 503));
+  await openOriginal(page, b);
+  await expect(page.locator("main p").filter({ hasText: /haven’t confirmed/ })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Meal" })).toHaveCount(0);
+  await expect(page.locator("time")).toHaveCount(0);
+  await expect(page.getByText(/pay at collection/i)).toHaveCount(0);
+
+  await page.goto(receiptA);
+  await expect(
+    page.getByRole("heading", { name: "Order " + a.summary.pickupNumber }),
+  ).toBeVisible();
+  await expect(page.locator(".total")).toContainText("₡10,000");
+  await expect(page.getByText("Last known status · Received", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Last checked/)).toHaveCount(0);
+  expect(
+    (await page.getByRole("link", { name: "View progress" }).getAttribute("href")) ===
+      a.trackingUrl,
+  ).toBe(true);
+  await page.unroute("**/api/tracking");
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.getByText("Received", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Last checked/)).toBeVisible();
+  expect(JSON.stringify(shift.snapshot()) === JSON.stringify(before)).toBe(true);
 });

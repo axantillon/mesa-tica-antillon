@@ -81,13 +81,23 @@ stored event and checked a concurrent detail read for coherent revision and hist
 | Ready → Collected versus Cancelled after scripted handoff | 33 | 33 | 33 |
 | **Total** | **100** | **100** | **100** |
 
+## Original-link integration (T025)
+
+Passed four production-route browser cases during the December 4 Tracking pass. Separate staff
+sessions and an independent guest profile followed the original checkout-issued link through
+Received, Preparing, Ready and Collected. The combined two-order exercise kept the similar meals
+distinct, withheld B’s cancellation draft, then showed the exact reason and labeled demo contact
+after the committed cancellation. Both final links reopened after close. Additional cases cancelled
+from each active state, including a coworker’s cancellation winning after a scripted handoff.
+Guest responses excluded staff identity, history and draft data. Terminal guidance ended pickup.
+[Shared local evidence and physical-device status](../003-private-tracking/review-evidence.md#browser-integration)
+
 ## Outstanding observations and handoffs
 
 | Task | Remaining observation and verification asset |
 | --- | --- |
-| T025 | [Original-link suite](../../tests/e2e/staff-tracking.spec.ts) is prepared for Tracking T017. With the production Tracking screen and bearer reader, build and run `MESA_HANDOFF_TRACKING=1 npm run test:e2e -- staff-tracking.spec.ts ordering-handoff.spec.ts`. Its own checkout fixtures exercise all five statuses and cancellation from each active status, unpublished drafts and the collection/cancellation conflict. Observe actual guest refresh and public payloads, including the physical second-device portion under Tracking T017. |
 | T027 | Observe the unaided counter exercise, wrong-quantity and stale-Ready decisions, actual handoff, returned position and the original link using [quickstart §4](quickstart.md#4-what-requires-observing-an-employee-at-the-counter-sc-01-and-sc-05). |
 | T028 | Observe keyboard-only and screen-reader participants on supported tablet and desktop layouts. Capture missed announcements, assistance and the perceptual checks using the same quickstart. |
 | T029 | Operations owns the Railway HTTPS installation and intact volume. Use [quickstart §3](quickstart.md#3-what-requires-railway) for the separate restart, redeploy and missing-storage cases. Each drill needs its own full-resumption observation and duration. |
 | T030 | Use [quickstart §5](quickstart.md#5-measure-the-proposed-queue-targets-sc-06) with the integrated Tracking workload. The 2-second and 5-second thresholds and their 95% targets remain unmeasured. |
-| T031 | Local verification is recorded here. Add the original-link, Railway, workload and participant observations when their prerequisites are met. |
+| T031 | Local verification, including original-link integration, is recorded here. Add physical-phone, Railway, workload and participant observations when their prerequisites are met. |

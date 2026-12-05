@@ -4,6 +4,7 @@ import type { Accepted, GuestSummary, Status } from "../../src/ordering/types.ts
 import { test, expect, chooseLunch, placeAndCapture } from "../support/browser-shift.ts";
 import { closedTime, lateTime } from "../support/shift.ts";
 import { apiSignIn, kitchen } from "../support/staff-browser.ts";
+import { openOriginal, verifyGuest } from "../support/staff-tracking.ts";
 
 async function advance(
   request: APIRequestContext,
@@ -85,10 +86,6 @@ test("T034 · actual private links, separate repeat order, post-close recovery a
   origin,
   shift,
 }) => {
-  test.skip(
-    process.env.MESA_HANDOFF_TRACKING !== "1",
-    "Enable when Staff and Tracking routes are available.",
-  );
   shift.setClock(lateTime);
   const staff = await browser.newContext();
   const visitor = await browser.newContext();
@@ -96,6 +93,11 @@ test("T034 · actual private links, separate repeat order, post-close recovery a
     const session = await apiSignIn(staff, origin, shift, "elena");
     await chooseLunch(page, origin);
     const first = await placeAndCapture(page);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.getByRole("button", { name: "Copy tracking link" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied === first.trackingUrl).toBe(true);
     const receiptUrl = page.url();
     await chooseLunch(page, origin);
     const second = await placeAndCapture(page);
@@ -103,10 +105,12 @@ test("T034 · actual private links, separate repeat order, post-close recovery a
     const guest = await visitor.newPage();
     for (const accepted of [first, second]) {
       const response = guest.waitForResponse((result) => result.url() === origin + "/api/tracking");
-      const document = await guest.goto(accepted.trackingUrl);
-      expect(document?.status()).toBe(200);
+      await openOriginal(guest, {
+        ...accepted,
+        trackingUrl: accepted === first ? copied : accepted.trackingUrl,
+      });
       expect((await response).status()).toBe(200);
-      await progress(guest, origin, accepted, "Received");
+      await verifyGuest(guest, origin, accepted, "Received");
       const invalid = await guest.request.get(origin + "/api/tracking", {
         headers: { Authorization: `Bearer ${accepted.summary.pickupNumber}` },
       });
@@ -124,7 +128,10 @@ test("T034 · actual private links, separate repeat order, post-close recovery a
     expect(ready.guidance).toContain(first.summary.pickupNumber);
     const current = page.waitForResponse((response) => response.url() === origin + "/api/tracking");
     await page.goto(receiptUrl);
-    expect((await current).status()).toBe(200);
+    const refreshed = await current;
+    expect(refreshed.status()).toBe(200);
+    expect(refreshed.fromServiceWorker()).toBe(false);
+    expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
     await expect(page.getByText("Ready", { exact: true })).toBeVisible();
     await advance(staff.request, origin, ticket.id, session, 2, "Collected");
     await advance(staff.request, origin, secondTicket.id, session, 0, "Cancelled");
@@ -152,10 +159,6 @@ test("T034 · an accepted attempt advanced to Ready after close recovers current
   origin,
   shift,
 }) => {
-  test.skip(
-    process.env.MESA_HANDOFF_TRACKING !== "1",
-    "Enable when Staff and Tracking routes are available.",
-  );
   shift.setClock(lateTime);
   const staff = await browser.newContext();
   try {

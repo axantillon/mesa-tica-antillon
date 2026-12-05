@@ -5,7 +5,11 @@ import type { Accepted, GuestSummary, Status } from "../../src/ordering/types.ts
 import { makeShift, startShift } from "./shift.ts";
 import type { Shift } from "./shift.ts";
 
-export const test = base.extend<{ shift: Shift; origin: string }>({
+export const test = base.extend<{
+  shift: Shift;
+  origin: string;
+  server: Awaited<ReturnType<typeof startShift>>;
+}>({
   shift: async ({}, provide) => {
     const shift = makeShift();
     try {
@@ -14,14 +18,15 @@ export const test = base.extend<{ shift: Shift; origin: string }>({
       shift.dispose();
     }
   },
-  origin: async ({ shift }, provide) => {
+  server: async ({ shift }, provide) => {
     const server = await startShift(shift);
     try {
-      await provide(server.origin);
+      await provide(server);
     } finally {
       await server.stop();
     }
   },
+  origin: async ({ server }, provide) => provide(server.origin),
 });
 export { expect };
 

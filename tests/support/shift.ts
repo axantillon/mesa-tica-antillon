@@ -16,6 +16,7 @@ import { DatabaseSync } from "node:sqlite";
 
 import { initialize } from "../../src/operations/init.ts";
 import type { Basket, Status } from "../../src/ordering/types.ts";
+import { insertAcceptedOrder } from "../../src/orders/accepted-order.ts";
 
 export const lunch: Basket = {
   version: 1,
@@ -31,6 +32,15 @@ export const lunch: Basket = {
   ],
   totalCRC: 10000,
 };
+export const secondLunch: Basket = {
+  version: 1,
+  rows: [
+    { ...lunch.rows[0], quantity: 1, subtotalCRC: 4500 },
+    { ...lunch.rows[1], quantity: 2, subtotalCRC: 2000 },
+  ],
+  totalCRC: 6500,
+};
+
 export const openTime = "2026-12-04T18:00:00.000Z";
 export const openingTime = "2026-12-04T16:00:00.000Z";
 export const lateTime = "2026-12-05T02:59:00.000Z";
@@ -129,6 +139,40 @@ export function makeShift() {
 
 export type Shift = ReturnType<typeof makeShift>;
 
+export function trackingPair(shift: Shift) {
+  const place = (basket: Basket, submittedAt: string) => {
+    const order = shift.inspect((db) => {
+      db.exec("BEGIN IMMEDIATE");
+      const id = insertAcceptedOrder(db, basket, submittedAt);
+      const token = String(
+        db.prepare("SELECT tracking_token FROM orders WHERE id = ?").get(id)?.tracking_token,
+      );
+      db.exec("COMMIT");
+      return { id, token };
+    }, "rw");
+    return {
+      ...order,
+      pickupNumber: String(order.id).padStart(3, "0"),
+      submittedAt,
+      totalCRC: basket.totalCRC,
+      lines: basket.rows.map(({ name, quantity, unitCRC, subtotalCRC }) => ({
+        name,
+        quantity,
+        unitCRC,
+        subtotalCRC,
+      })),
+    };
+  };
+  const a = place(lunch, openTime);
+  const b = place(secondLunch, "2026-12-04T18:01:00.000Z");
+  shift.setStatus(a.pickupNumber, "Preparing");
+  shift.setStatus(a.pickupNumber, "Ready");
+  shift.setClock("2026-12-04T18:02:00.000Z");
+  return { a, b };
+}
+
+export type TrackingFixture = ReturnType<typeof trackingPair>["a"];
+
 export function staffCredentials(shift: Shift, login: "luis" | "elena") {
   const saved = readFileSync(join(shift.root, ".local", "staff-accounts.txt"), "utf8");
   const password = new RegExp(`^${login}: ([\\w-]+)$`, "m").exec(saved)?.[1];
@@ -194,8 +238,13 @@ export async function startShift(shift: Shift, port = 0) {
       NODE_OPTIONS: "--import=./tests/support/clock.ts",
       NEXT_TELEMETRY_DISABLED: "1",
     },
-    stdio: ["ignore", "ignore", "ignore"],
+    stdio: ["ignore", "pipe", "pipe"],
   });
+  let output = "";
+  for (const stream of [child.stdout, child.stderr])
+    stream.on("data", (chunk) => {
+      output = (output + String(chunk)).slice(-16_384);
+    });
   const stop = async () => {
     if (child.exitCode !== null || child.signalCode !== null) return;
     const ended = once(child, "exit");
@@ -214,7 +263,7 @@ export async function startShift(shift: Shift, port = 0) {
     if (child.exitCode !== null) break;
     try {
       await fetch(origin + "/api/menu", { signal: AbortSignal.timeout(500) });
-      return { origin, stop, port: actual };
+      return { origin, stop, port: actual, output: () => output };
     } catch {
       await new Promise((ready) => setTimeout(ready, 50));
     }

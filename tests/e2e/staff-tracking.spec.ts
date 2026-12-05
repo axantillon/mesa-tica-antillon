@@ -1,6 +1,6 @@
 import type { BrowserContext } from "@playwright/test";
 
-import { test, expect } from "../support/browser-shift.ts";
+import { test, expect, chooseLunch, placeAndCapture } from "../support/browser-shift.ts";
 import { closedTime, lateTime } from "../support/shift.ts";
 import {
   changeButton,
@@ -13,13 +13,6 @@ import {
   statusLabel,
 } from "../support/staff-browser.ts";
 import { openOriginal, verifyGuest } from "../support/staff-tracking.ts";
-
-test.beforeEach(() => {
-  test.skip(
-    process.env.MESA_HANDOFF_TRACKING !== "1",
-    "Run with the production Tracking reader and screen.",
-  );
-});
 
 async function protectedErrors(guest: BrowserContext, origin: string, number: string) {
   for (const path of ["/api/tracking", "/api/staff/orders?filter=All"]) {
@@ -49,6 +42,10 @@ test("T025 · real original link follows the matched meal through collection wit
   const reopen = await browser.newContext();
   try {
     const order = await orderMeal(page, origin);
+    const receiptA = page.url();
+    await chooseLunch(page, origin, { chicken: 1, tea: 2 });
+    const orderB = await placeAndCapture(page);
+    const receiptB = page.url();
     const prep = await staff.newPage();
     const counter = await coworker.newPage();
     const guest = await visitor.newPage();
@@ -64,6 +61,20 @@ test("T025 · real original link follows the matched meal through collection wit
     await verifyGuest(guest, origin, order, "Preparing");
     await changeButton(prep, pickupNumber, "Ready").click();
     await verifyGuest(guest, origin, order, "Ready");
+    const { id: idB, pickupNumber: numberB } = await kitchen(staff, origin, orderB, "Received");
+    const staffB = await staff.newPage();
+    await staffB.goto(detailUrl(origin, idB));
+    await changeButton(staffB, numberB, "Preparing").click();
+    await expect(statusLabel(staffB)).toHaveText("Preparing");
+    const guestB = await visitor.newPage();
+    await openOriginal(guestB, orderB);
+    await changeButton(staffB, numberB, "Cancelled").click();
+    const reason = "Kitchen equipment failed.";
+    await staffB.getByLabel("Reason for the guest").fill(reason);
+    expect("cancellationReason" in (await verifyGuest(guestB, origin, orderB, "Preparing"))).toBe(
+      false,
+    );
+    await expect(guestB.getByText(reason, { exact: false })).toHaveCount(0);
     const secondGuest = await reopen.newPage();
     await openOriginal(secondGuest, order);
     await verifyGuest(secondGuest, origin, order, "Ready");
@@ -83,8 +94,30 @@ test("T025 · real original link follows the matched meal through collection wit
       ["Ready", "Luis"],
       ["Collected", "Elena"],
     ]);
-    await openOriginal(secondGuest, order);
-    await verifyGuest(secondGuest, origin, order, "Collected");
+    await staffB.getByRole("button", { name: `Confirm cancellation for order ${numberB}` }).click();
+    const cancel = await verifyGuest(guestB, origin, orderB, "Cancelled");
+    expect(cancel.cancellationReason).toBe(reason);
+    expect(cancel.demoContact).toEqual({
+      label: "Demo contact — not monitored",
+      address: "demo-contact@example.invalid",
+    });
+    expect((await kitchen(staff, origin, orderB, "Cancelled")).cancellationReason).toBe(reason);
+    const freshAfterClose = await browser.newContext();
+    try {
+      const fresh = await freshAfterClose.newPage();
+      await openOriginal(fresh, order);
+      await verifyGuest(fresh, origin, order, "Collected");
+      await openOriginal(fresh, orderB);
+      expect((await verifyGuest(fresh, origin, orderB, "Cancelled")).cancellationReason).toBe(
+        reason,
+      );
+    } finally {
+      await freshAfterClose.close();
+    }
+    await page.goto(receiptA);
+    await verifyGuest(page, origin, order, "Collected");
+    await page.goto(receiptB);
+    await verifyGuest(page, origin, orderB, "Cancelled");
   } finally {
     await Promise.all([staff.close(), coworker.close(), visitor.close(), reopen.close()]);
   }
@@ -159,7 +192,9 @@ for (const source of ["Received", "Preparing", "Ready"] as const) {
       await expect(
         guest.getByText(observed.demoContact?.label ?? "", { exact: false }).first(),
       ).toBeVisible();
-      await expect(guest.getByText(/A power interruption affected the kitchen/)).toBeVisible();
+      await expect(guest.locator(".cancellation-reason")).toContainText(
+        "A power interruption affected the kitchen",
+      );
       const final = await kitchen(staff, origin, order, "Cancelled");
       expect(final.history.slice(0, -1)).toEqual(before.history);
       expect(final.history.at(-1)).toMatchObject({
