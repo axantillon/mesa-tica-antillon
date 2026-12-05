@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 
+import { transaction } from "../db/open.ts";
 import type { GuestSummary, Status } from "../ordering/types.ts";
 import { readRestaurant } from "../restaurant/menu.ts";
 import { acceptedTicket } from "./accepted-order.ts";
@@ -16,6 +17,8 @@ export function guestGuidance(status: Status, number: string, counter: string) {
 }
 
 export function guestSummary(db: DatabaseSync, id: number): GuestSummary {
+  // Checkout already has a transaction. A standalone projection needs the same snapshot.
+  if (!db.isTransaction) return transaction(db, "read", () => guestSummary(db, id));
   const ticket = acceptedTicket(db, id);
   const restaurant = readRestaurant(db);
   const { pickupNumber, submittedAt, totalCRC, status } = ticket;

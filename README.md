@@ -16,7 +16,7 @@ npm run dev
 
 Open [the local menu](http://127.0.0.1:3000). Explicit first setup creates the supplied catalog,
 schedule and two employee accounts. From the project root use `cat .local/staff-accounts.txt` to
-read the local sign-ins privately. Staff Fulfillment will use these accounts at `/staff`.
+read the local sign-ins privately. Open [the staff queue](http://127.0.0.1:3000/staff) and sign in with either provisioned account.
 Use `npm run db:init` to check an existing installation. If storage is unavailable, use
 `npm run db:status` and restore the original file at the configured path.
 

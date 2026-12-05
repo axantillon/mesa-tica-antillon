@@ -7,6 +7,10 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      {
+        source: "/api/staff/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
       { source: "/ordering-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

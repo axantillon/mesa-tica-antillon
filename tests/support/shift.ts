@@ -1,7 +1,14 @@
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { copyFileSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -122,6 +129,13 @@ export function makeShift() {
 
 export type Shift = ReturnType<typeof makeShift>;
 
+export function staffCredentials(shift: Shift, login: "luis" | "elena") {
+  const saved = readFileSync(join(shift.root, ".local", "staff-accounts.txt"), "utf8");
+  const password = new RegExp(`^${login}: ([\\w-]+)$`, "m").exec(saved)?.[1];
+  if (!password) throw new Error("Isolated employee credentials unavailable");
+  return { login, password };
+}
+
 export function installRouteEnvironment(shift: Shift) {
   process.env.MESA_DB_PATH = shift.path;
   process.env.MESA_PUBLIC_ORIGIN = shift.config.origin;
@@ -161,7 +175,14 @@ async function freePort() {
 export async function startShift(shift: Shift, port = 0) {
   const actual = port || (await freePort());
   const origin = `http://127.0.0.1:${actual}`;
-  const options = ["src/operations/launch.ts", "start"];
+  const options = [
+    "node_modules/next/dist/bin/next",
+    "start",
+    "--hostname",
+    "127.0.0.1",
+    "--port",
+    String(actual),
+  ];
   const child = spawn(process.execPath, options, {
     env: {
       ...process.env,
@@ -176,21 +197,28 @@ export async function startShift(shift: Shift, port = 0) {
     stdio: ["ignore", "ignore", "ignore"],
   });
   const stop = async () => {
-    if (child.exitCode === null && child.signalCode === null) {
-      const ended = once(child, "exit");
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const ended = once(child, "exit");
+    // A test may leave a deliberately stalled request on the listener.
+    const force = setTimeout(() => {
+      child.kill("SIGKILL");
+    }, 1000);
+    try {
       child.kill();
       await ended;
+    } finally {
+      clearTimeout(force);
     }
   };
   for (let attempt = 0; attempt < 100; attempt++) {
     if (child.exitCode !== null) break;
     try {
-      await fetch(origin + "/api/menu");
+      await fetch(origin + "/api/menu", { signal: AbortSignal.timeout(500) });
       return { origin, stop, port: actual };
     } catch {
       await new Promise((ready) => setTimeout(ready, 50));
     }
   }
   await stop();
-  throw new Error("The production ordering listener did not start.");
+  throw new Error("The isolated production listener did not start.");
 }

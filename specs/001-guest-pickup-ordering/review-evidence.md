@@ -44,19 +44,25 @@ Independent SQLite inspection counted 100 decisions, 75 distinct tracking identi
 75 opening events and 150 accepted lines. Each accepted decision linked to one ticket and
 each rejection linked to zero. Duplicate tickets and accepted rejections both counted zero.
 
+## Staff handoff (T033)
+
+Passed during the December 4 local staff shift. The combined Staff T026 and Ordering T033
+observation records the receipt, fresh All queue, accepted meal, post-close fulfillment,
+and the repeat comparison after a menu change. The stand-alone Ordering contract exercise
+also passed. [Shared kitchen comparison](../002-staff-fulfillment/review-evidence.md#real-checkout-and-kitchen-handoff)
+
 ## Handoff checks still open
 
 | Task | Dependency | Verification asset |
 | --- | --- | --- |
-| T033 | Staff sign-in, All queue, detail and status changes | `tests/e2e/ordering-handoff.spec.ts` tests a post-receipt All read, then compares the same ticket after a Staff change and after a menu edit. Run with `MESA_HANDOFF_STAFF=1 npm run test:e2e -- ordering-handoff.spec.ts`. Staff T026 owns execution with the actual Staff screens. |
-| T034 | Staff fulfillment and the live Tracking route reader | The same suite checks fresh-profile links, the repeat-order pair, number-only denial, fixed read path, guest-only projection and read-only receipt return. It also checks a confirmed Ready recovery after close. Run with `MESA_HANDOFF_STAFF=1 MESA_HANDOFF_TRACKING=1 npm run test:e2e -- ordering-handoff.spec.ts`. Enabled checks require successful real routes. Tracking will run the integrated checks. |
+| T034 | Staff fulfillment and the live Tracking route reader | The same suite checks fresh-profile links, the repeat-order pair, number-only denial, fixed read path, guest-only projection and read-only receipt return. It also checks a confirmed Ready recovery after close. Run with `MESA_HANDOFF_TRACKING=1 npm run test:e2e -- ordering-handoff.spec.ts`. Enabled checks require successful real routes. Tracking will run the integrated checks. |
 | T035 | Unaided keyboard and screen-reader observers, on phone and desktop | [Quickstart §4](quickstart.md#4-observe-accessible-decisions-sc-03) and the observation rows below. |
 | T036 | Operations-provisioned Railway installation with Tracking | [Quickstart §5](quickstart.md#5-record-hosted-evidence-and-proposed-targets) and the hosted observation rows below. |
 | T038 | Integrated Railway service and workload | Q-MENU measurement rows below. |
 | T039 | Ten first-time participants | Q-USABILITY-ORDER measurement rows below. |
 
-The handoff tests use the installed employee sign-ins privately. Live Kitchen and Tracking
-observations remain open. No hosted deployment or participant session was observed.
+The handoff tests use the installed employee sign-ins privately. Production Tracking, hosted
+deployment and participant observations remain open.
 
 ### Participant and accessibility observations (T035, T039)
 
