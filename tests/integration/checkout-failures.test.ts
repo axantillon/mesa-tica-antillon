@@ -12,6 +12,7 @@ import { POST } from "../../src/app/api/checkout/route.ts";
 import { openVerified } from "../../src/db/open.ts";
 import { decideCheckout } from "../../src/ordering/checkout-decision.ts";
 import { readDecision } from "../../src/ordering/read-decision.ts";
+import { readMenu } from "../../src/restaurant/menu.ts";
 import {
   checkRequest,
   closedTime,
@@ -217,6 +218,57 @@ test("Q-SUBMISSION samples 100 attempts over four concurrent processes", async (
     assert.equal(
       snapshot.orders.filter((order) => order.id === row.order_id).length,
       item.type === 3 ? 0 : 1,
+    );
+  }
+});
+
+test("the availability setter and an otherwise identical checkout respect both commit orders", async (t) => {
+  for (const first of ["checkout", "sellout"] as const) {
+    const shift = makeShift();
+    t.after(shift.dispose);
+    installRouteEnvironment(shift);
+    const [checkout, setter] = await Promise.all([concurrentWorker(), concurrentWorker()]);
+    t.after(() => {
+      checkout.kill();
+      setter.kill();
+    });
+    const key = newSecret();
+    const release = join(shift.root, "release-availability");
+    const winner = first === "checkout" ? checkout : setter;
+    const waiting = first === "checkout" ? setter : checkout;
+    const held = once(winner, "message");
+    winner.send({ key, sellout: winner === setter, hold: release });
+    assert.equal((await held)[0], "before-commit");
+    const blocked = once(waiting, "message");
+    waiting.send({ key, sellout: waiting === setter, signalWait: true });
+    assert.equal((await blocked)[0], "waiting");
+    const results = [once(checkout, "message"), once(setter, "message")];
+    writeFileSync(release, "");
+    assert.deepEqual(
+      (await Promise.all(results)).map(([result]) => result),
+      [{ outcome: first === "checkout" ? "accepted" : "rejected" }, { outcome: "sold-out" }],
+    );
+    const stored = readDecision(digestOf(key), shift.config);
+    const { orders, checkout_decisions: decisions } = shift.snapshot();
+    assert.equal(decisions.length, 1);
+    if (first === "checkout") {
+      assert.equal(stored.outcome, "accepted");
+      assert.equal(stored.summary.totalCRC, lunch.totalCRC);
+      assert.equal(orders.length, 1);
+    } else {
+      assert.equal(stored.outcome, "rejected");
+      assert.deepEqual(
+        stored.correction.issues.map(({ dishId, reasons }) => [dishId, reasons]),
+        [["chicken-casado", ["sold-out"]]],
+      );
+      assert.equal(orders.length, 0);
+    }
+    assert.equal(
+      shift.inspect(
+        (db) =>
+          readMenu(db, new Date()).dishes.find(({ id }) => id === "chicken-casado")?.available,
+      ),
+      0,
     );
   }
 });

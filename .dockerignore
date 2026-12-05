@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.ts
+!scripts/
+!scripts/build.mjs
+!src/
+!src/**
+!public/
+!public/**
+public/ordering-assets/
+*.log
+.env*

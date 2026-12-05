@@ -13,7 +13,8 @@
     "lint": "ultracite check src tests scripts public package.json tsconfig.json next.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
     "lint:fix": "ultracite fix src tests scripts public package.json tsconfig.json next.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
     "test": "node --test tests/unit/*.test.ts tests/contract/*.test.ts tests/integration/*.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "menu:availability": "node src/operations/set-availability.ts"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",

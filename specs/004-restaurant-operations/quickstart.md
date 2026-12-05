@@ -1,12 +1,12 @@
 # Verify restaurant setup and shift operation
 
-These are planned implementation-review exercises. The commands and browser paths become runnable with the app. Use Node.js 24, npm, a writable local directory, a private editor or password manager, and independent browser profiles for the guest and two employees. Run from the project root. For order exercises use isolated data and the posted hours. Use a controlled server clock only in local tests. Use the actual restaurant clock and real requests on Railway.
+Use these exercises to review the integrated application. Use Node.js 24, npm, a writable local directory, a private editor or password manager, and independent browser profiles for the guest and two employees. Run from the project root. For order exercises use isolated data and the posted hours. Use a controlled server clock only in local tests. Use the actual restaurant clock and real requests on Railway.
 
 ## 1. Open the restaurant
 
 ### Fresh checkout and empty restart · FR-01, FR-02 · SC-01
 
-Start in a fresh checkout with the local defaults and no Mesa Tica settings in the shell. Run the planned commands from the project root.
+Start in a fresh checkout with the local defaults and no Mesa Tica settings in the shell. Run these commands from the project root.
 
 ```sh
 npm ci
@@ -47,9 +47,40 @@ mkdir -p -m 700 .local/alternate
 
 In the file-backed check, race a new, otherwise valid checkout with selling out its available dish during open hours. Control the write order on separate connections. If checkout commits first, expect one fulfillable ticket at the reviewed price even after the sellout. If the sellout commits first, expect a recorded correction and zero tickets for that attempt. In both runs the next menu read shows sold out. Use the same basket so only the order of the writes changes.
 
+### Operator shift check
+
+Use the current menu schedule or `npm run db:status` and compare the current time in
+America/Costa_Rica with the applicable hours. The supplied schedule opens at 10:00 AM and closes
+at 9:00 PM.
+
+| Current evidence | Report and next action |
+| --- | --- |
+| Current schedule establishes closure | New orders are closed as scheduled. Continue existing fulfillment and checkout recovery where reachable. Use the posted next opening, or the labeled demo contact when the schedule has no opening. |
+| Open hours established and the service reports unavailable, or runtime diagnostics confirm an outage | Ordering is unavailable. Restore the original process and storage. Keep a sent checkout pending and use **Check order** after recovery. |
+| Open hours established, a new receipt is confirmed, and a current authorized **All** read started afterward contains the number once | Verified ordering and kitchen receipt. In the resumption drill, also check that the new ticket is Received and that original fulfillment and guest progress agree. |
+| The current schedule, service, or kitchen result is uncertain | Ordering is unconfirmed. Repeat the failed current check or consult the runtime diagnostic. A cached menu, remembered schedule or stale queue can guide the next check. |
+
+If status reports missing, empty or incompatible data, check `MESA_DB_PATH` and reattach the
+original file or volume. For a temporary read failure, retry status. Reconcile an uncertain staff
+write with current detail and attributed history before choosing another action. If someone
+reports handoff on a recorded Cancelled ticket, reconcile the number, employee's account and
+history. Preserve Cancelled and its history. A second handoff or payment is never due.
+
+Keep staff completion, the current original-link result and the distinct kitchen receipt as
+separate findings. If the link is stale, reopen the same link and obtain a current check.
+For a confirmed new receipt missing from a complete All response, verify filter and origin
+and repeat the read for the same number. If the read fails, is stale, incomplete or lacks
+authorization, restore connectivity or sign in, then repeat. Escalate a discrepancy in number,
+count or status with the receipt, read time and current ticket detail and history. Keep the
+original findings, leave the new checkout alone and keep full resumption unconfirmed.
+
 ## 3. Run an interrupted shift
 
 **FR-06, FR-07 · SC-03.** Use the following sequence for each controlled interruption. Use a different original and new order in every run.
+The [local browser drill](../../tests/e2e/operations-resumption.spec.ts) shows how to let a
+checkout commit, capture its result in memory, and abort that response in the originating
+browser. Use a dedicated browser profile for this step. Preserve the original database and
+origin for the whole exercise.
 
 1. **Identify the service window.** Read the displayed local schedule and use `npm run db:status` when available to compare the current time in America/Costa_Rica. In local clock tests verify opening at 10:00 AM and scheduled closure at 9:00 PM, including a basket left open across closing. Verify existing work remains actionable, a normal basket stays editable and the menu is browsable. With a valid no-opening schedule, verify the labeled demo contact and absence of a reopening time. Recover an accepted attempt after closing. Verify any distinct new acceptance during open hours.
 2. **Prepare evidence of work already accepted.** Submit a two-item order from a guest browser. In the review harness let checkout commit and retain its acceptance privately for comparison, then withhold the response only from that browser so its saved attempt remains pending. For hosted review, intercept only that test browser's response after the real request completes. Use the normal deployed app for all server behavior. In a staff profile mark the accepted ticket Preparing. In a separate guest profile open its retained private link and verify current Preparing with wait guidance. Record the number, local submission time, line names, quantities, unit prices, subtotals, total and complete history, including the Preparing employee and time. Leave a staff queue loaded with its last successful check time.
@@ -65,6 +96,11 @@ In two independent trials, give the reviewer the verified handoff and current gu
 
 Observe whether the reviewer reports **receipt confirmed, ticket missing from this queue read** in the first case and **receipt confirmed, kitchen visibility unknown** in the second. In the first case they should confirm the All filter and application origin and reconcile the same order using another current All read. In the second they should recover access or connectivity and repeat the read. In both cases observe whether they preserve previously verified evidence, keep full resumption unconfirmed and avoid sending another checkout for the same meal.
 
+Run the prepared browser trials by title, `omitted receipt` and `failed All`, in
+`operations-resumption.spec.ts`. Give the reviewer the handoff and current guest progress, the
+receipt number and the recorded All result. Ask for their resumption decision and next action
+before showing the answer or the successful repeat.
+
 ## 4. Run two storage-loss cases
 
 **FR-08 · SC-04.** Use two independent local review installations and original Preparing tickets. For each, complete steps 1–2 of [the interrupted shift](#3-run-an-interrupted-shift), keep the original data and exact path, and stop the app. Use the same origin throughout that case.
@@ -77,7 +113,7 @@ Observe whether the reviewer reports **receipt confirmed, ticket missing from th
 
 **FR-05, FR-07, FR-09 · SC-05, SC-06.** This section requires a Railway account with permission to deploy, attach a volume, configure networking and service variables, use Railway SSH with a registered key and perform deployment actions. Use a disposable review environment. Local exercises require none of those account permissions.
 
-1. Deploy the implementation revision as a single application service with one instance. Pin Node.js 24 as in the local build, install using the lockfile and build with `npm run build`. Set the Start Command to `npm start`. Attach one persistent volume at `/data`, select `MESA_DB_PATH=/data/mesa.sqlite`, and configure `MESA_HOST=0.0.0.0` with the assigned `PORT`. Generate a Railway public domain and set `MESA_PUBLIC_ORIGIN` to its HTTPS origin. Leave the Railway Healthcheck Path unset so the diagnostic listener can start before initial provisioning. Restaurant data operations happen in the deployed container with the mounted volume. [Railway volume availability](https://docs.railway.com/volumes) · [Railway public networking](https://docs.railway.com/networking/public-networking) · [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
+1. Deploy the implementation revision with the repository Dockerfile as a single application service with one instance in one region. The Dockerfile pins Node.js 24.18.0, installs using the lockfile and builds with `npm run build`. Set the Start Command to `npm start`. Attach one persistent volume at `/data`, select `MESA_DB_PATH=/data/mesa.sqlite`, and configure `MESA_HOST=0.0.0.0` with the assigned `PORT`. Generate a Railway public domain and set `MESA_PUBLIC_ORIGIN` to its HTTPS origin. Leave the Railway Healthcheck Path unset so the diagnostic listener can start before initial provisioning. Restaurant data operations happen in the deployed container with the mounted volume. [Railway volume availability](https://docs.railway.com/volumes) · [Railway public networking](https://docs.railway.com/networking/public-networking) · [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
 2. Open `railway ssh` to that running service. Verify the configured volume against the container mount table, for example `findmnt -T /data` when available or the `/data` entry in `/proc/self/mountinfo`. Generate or retrieve the two disposable passwords privately and use a shell with echo disabled for password input. For example, in a Bash session on the container, run the following and enter each value when prompted. [Railway SSH](https://docs.railway.com/cli/ssh)
 
    ```sh
@@ -96,6 +132,12 @@ Observe whether the reviewer reports **receipt confirmed, ticket missing from th
 3. From an external browser open the menu and staff sign-in over HTTPS. Verify sign-in and an authorized fulfillment action through that origin, then sign out. Verify the staff cookie is host-only with Secure, HttpOnly and SameSite=Strict, and that the staff request carries it over HTTPS. Record cookie attributes without values. Check both employees in separate profiles. Verify signed-out access cannot read the protected queue. [Staff session contract](../002-staff-fulfillment/contracts/fulfillment.md#session-and-request-boundary)
 4. Run [the interrupted shift](#3-run-an-interrupted-shift) using Railway's **Restart** action for the active deployment. Prepare a new pair of test orders and run it again using **Redeploy** for the selected revision with the same attached volume. A separate test order in step 3 can serve the HTTPS check. Keep both interruption cases during service hours and retain the same configured public origin so previously issued private links still work. [Railway deployment actions](https://docs.railway.com/deployments/reference)
 5. Time each exercise from the observed interruption through the last required evidence of resumption in step 7. Use one observer’s clock for elapsed time. Record when the operator requested the action and when a current service probe first observed interruption, or use a platform interruption event on a shared time basis. A redeploy may build before it interrupts traffic. Record the receipt time, start and result of the post-confirmation All read, and times of original fulfillment and link observations. Compute elapsed time once all required checks succeed and the interruption time is known. If the interruption boundary was missed, record the timing as unverified. If a required check remains incomplete, report resumption unconfirmed and its elapsed time unknown. Compare only the routine restart with the proposed five-minute target. Record the redeploy interval on its own.
+
+Before **each** interruption, prepare a committed rejected attempt for Ordering T036 if sharing
+that verification. For Tracking T019 prepare original links already in Collected and Cancelled,
+plus the active original ticket for the shift drill. Use the separate-device and log procedures
+in [Tracking quickstart §4](../003-private-tracking/quickstart.md#4-observe-the-deployed-service--railway-and-q-tracking).
+Keep the two hosted drills and their prepared orders separate.
 
 ## 6. Capture review evidence
 

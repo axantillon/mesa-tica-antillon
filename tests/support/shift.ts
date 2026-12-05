@@ -216,24 +216,29 @@ async function freePort() {
   return port;
 }
 
-export async function startShift(shift: Shift, port = 0) {
+export async function startShift(
+  shift: Shift,
+  port = 0,
+  settings: { host?: string; path?: string; launcher?: boolean } = {},
+) {
   const actual = port || (await freePort());
-  const origin = `http://127.0.0.1:${actual}`;
+  const host = settings.host ?? "127.0.0.1";
+  const origin = `http://${host}:${actual}`;
   const options = [
-    "node_modules/next/dist/bin/next",
+    settings.launcher ? "src/operations/launch.ts" : "node_modules/next/dist/bin/next",
     "start",
     "--hostname",
-    "127.0.0.1",
+    host,
     "--port",
     String(actual),
   ];
   const child = spawn(process.execPath, options, {
     env: {
       ...process.env,
-      MESA_HOST: "127.0.0.1",
+      MESA_HOST: host,
       PORT: String(actual),
       MESA_PUBLIC_ORIGIN: origin,
-      MESA_DB_PATH: shift.path,
+      MESA_DB_PATH: settings.path ?? shift.path,
       TEST_SHIFT_CLOCK: shift.clock,
       NODE_OPTIONS: "--import=./tests/support/clock.ts",
       NEXT_TELEMETRY_DISABLED: "1",
