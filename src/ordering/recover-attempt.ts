@@ -1,5 +1,5 @@
+import { isGuestSummary } from "../orders/guest-fields.ts";
 import type { Pending } from "./browser-state.ts";
-import { isGuestSummary } from "./confirmation-return.ts";
 import { trackingToken } from "./tracking-token.ts";
 import type { Accepted, Rejected } from "./types.ts";
 

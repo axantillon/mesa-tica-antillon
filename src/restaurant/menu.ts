@@ -27,7 +27,13 @@ export function readRestaurant(db: DatabaseSync) {
     .prepare(`SELECT name, zone, pickup_counter AS pickupCounter, pickup_instructions AS pickupInstructions,
     customer_note AS customerNote, demo_label AS demoLabel, demo_address AS demoAddress FROM restaurant
     WHERE id = 1`)
-    .get() as Restaurant;
+    .get() as Restaurant | undefined;
+  if (
+    restaurant?.zone !== "America/Costa_Rica" ||
+    Object.values(restaurant).some((field) => typeof field !== "string" || !field.trim())
+  ) {
+    throw new Error("Required restaurant settings are unavailable");
+  }
   return { ...restaurant };
 }
 

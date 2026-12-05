@@ -2,18 +2,16 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button, Live } from "../components/ui/primitives.tsx";
+import { Progress, progressAnnouncement, restaurantTime } from "../tracking/progress.tsx";
+import type { Freshness } from "../tracking/progress.tsx";
+import { checkDeadline } from "../tracking/read-snapshot.ts";
+import type { TrackingResult } from "../tracking/read-snapshot.ts";
 import { onReturn, rememberProgress } from "./browser-state.ts";
 import type { Receipt } from "./browser-state.ts";
 import { readProgress } from "./confirmation-return.ts";
 import { MealLines } from "./meal-lines.tsx";
 import { shellAvailable } from "./offline-shell.ts";
 import type { GuestSummary } from "./types.ts";
-
-const localDate = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Costa_Rica",
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 export function openReceipt(id: string) {
   try {
@@ -38,7 +36,7 @@ export function ReceiptView({
   const { accepted } = receipt;
   const proof = accepted.summary;
   const [progress, setProgress] = useState<GuestSummary | null>(receipt.progress);
-  const [freshness, setFreshness] = useState<"checking" | "current" | "last-known" | "invalid">(
+  const [freshness, setFreshness] = useState<Freshness>(
     unsaved || initiallyCurrent ? "current" : "checking",
   );
   const [announcement, setAnnouncement] = useState("");
@@ -62,91 +60,82 @@ export function ReceiptView({
 
   useEffect(() => {
     if (unsaved) return;
-    let version = 0;
-    const refresh = async (first = false) => {
-      const reading = ++version;
-      if (!first) setFreshness("checking");
-      const result = await readProgress(receipt);
-      if (reading !== version) return;
-      if (
-        result.kind === "current" &&
-        (!last.current?.checkedAt ||
-          Date.parse(result.summary.checkedAt ?? "") >= Date.parse(last.current.checkedAt))
-      ) {
-        last.current = result.summary;
-        setProgress(result.summary);
-        setFreshness("current");
-        setAnnouncement(`Current status: ${result.summary.status}. ${result.summary.guidance}`);
-        rememberProgress(receipt, result.summary).catch(() => setShellFailed(true));
-      } else if (result.kind === "invalid") {
-        last.current = null;
-        setProgress(null);
-        setFreshness("invalid");
-        setAnnouncement(
-          "The saved link cannot verify current order progress. The accepted meal is still available.",
-        );
-        rememberProgress(receipt, null).catch(() => setShellFailed(true));
-      } else if (!(first && result.kind === "unavailable")) {
-        setFreshness("last-known");
-        setAnnouncement(
-          last.current
-            ? `Order updates are unavailable. Last known status: ${last.current.status}. These instructions were last known: ${last.current.guidance}`
-            : "Order updates are unavailable. The accepted meal is still available.",
-        );
+    let active: { controller: AbortController; timer: ReturnType<typeof setTimeout> } | undefined;
+    const retire = () => {
+      const previous = active;
+      active = undefined;
+      if (previous) {
+        clearTimeout(previous.timer);
+        previous.controller.abort();
       }
     };
-    const forget = onReturn(() => refresh());
+    const refresh = () => {
+      retire();
+      const controller = new AbortController();
+      const settle = (result: TrackingResult) => {
+        if (active?.controller !== controller) return;
+        retire();
+        if (
+          result.kind === "current" &&
+          (!last.current?.checkedAt ||
+            Date.parse(result.summary.checkedAt) >= Date.parse(last.current.checkedAt))
+        ) {
+          last.current = result.summary;
+          setProgress(result.summary);
+          setFreshness("current");
+          setAnnouncement(progressAnnouncement(result.summary, false));
+          rememberProgress(receipt, result.summary).catch(() => setShellFailed(true));
+        } else if (result.kind === "invalid") {
+          last.current = null;
+          setProgress(null);
+          setFreshness("invalid");
+          setAnnouncement(
+            "The saved link cannot verify current order progress. The accepted meal is still available.",
+          );
+          rememberProgress(receipt, null).catch(() => setShellFailed(true));
+        } else {
+          setFreshness("last-known");
+          setAnnouncement(
+            last.current
+              ? `Order updates are unavailable. ${progressAnnouncement(last.current, true)}`
+              : "Order updates are unavailable. The accepted meal is still available.",
+          );
+        }
+      };
+      const timer = setTimeout(() => settle({ kind: "unavailable" }), checkDeadline);
+      active = { controller, timer };
+      readProgress(receipt, controller.signal).then(settle);
+    };
+    const forget = onReturn(() => {
+      setFreshness((previous) => (previous === "current" ? "checking" : previous));
+      refresh();
+    });
+    window.addEventListener("pagehide", retire);
     // A new receipt already contains the committed checkout projection.
     if (!initiallyCurrent) refresh();
     return () => {
-      version++;
+      retire();
       forget();
+      window.removeEventListener("pagehide", retire);
     };
   }, [receipt, unsaved, initiallyCurrent]);
 
-  const stale = freshness === "last-known" || freshness === "checking";
   return (
     <>
       <h1 id="receipt-heading" tabIndex={-1} ref={heading}>
         Order {proof.pickupNumber}
       </h1>
-      <p>Accepted {localDate.format(new Date(proof.submittedAt))} (Costa Rica)</p>
+      <p>Accepted {restaurantTime(proof.submittedAt)}</p>
       <p>
         Your accepted items and prices are fixed. This number identifies your meal at the counter.
       </p>
       <MealLines lines={proof.lines} total={proof.totalCRC} totalLabel="Order total" />
-      <section className="panel" aria-labelledby="progress-heading">
-        <h2 id="progress-heading">Order progress</h2>
-        {freshness === "checking" && <p>Checking for current progress…</p>}
-        {freshness === "last-known" && <p className="notice">Order updates are unavailable.</p>}
-        {freshness === "invalid" && (
-          <p className="notice">
-            The saved link cannot verify this order’s current progress. Check the full saved link.
-          </p>
-        )}
-        {progress && (
-          <>
-            <p className="status-word">
-              {stale ? "Last known status · " : ""}
-              {progress.status}
-            </p>
-            {progress.checkedAt && (
-              <p>Last checked {localDate.format(new Date(progress.checkedAt))} (Costa Rica)</p>
-            )}
-            <p>
-              {stale ? "Last-known instructions · " : ""}
-              {progress.guidance}
-            </p>
-            {progress.cancellationReason && <p>Reason · {progress.cancellationReason}</p>}
-            {progress.demoContact && (
-              <p>
-                {progress.demoContact.label} · {progress.demoContact.address}
-              </p>
-            )}
-          </>
-        )}
-        <Live>{announcement}</Live>
-      </section>
+      <Progress
+        snapshot={progress}
+        freshness={freshness}
+        announcement={announcement}
+        confirmation
+      />
       {(unsaved || shellFailed) && (
         <output className="notice">Save this private link before leaving.</output>
       )}

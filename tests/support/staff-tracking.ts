@@ -13,7 +13,8 @@ const costaRica = new Intl.DateTimeFormat("en-US", {
 export async function openOriginal(page: Page, accepted: Accepted) {
   try {
     const response = await page.goto(accepted.trackingUrl);
-    expect(response?.status()).toBe(200);
+    if (response) expect(response.status()).toBe(200);
+    expect(page.url() === accepted.trackingUrl).toBe(true);
   } catch {
     throw new Error("The checkout-issued private link did not open");
   }
@@ -67,7 +68,10 @@ export async function verifyGuest(page: Page, origin: string, accepted: Accepted
   await expect(
     main.getByText(costaRica.format(new Date(summary.checkedAt ?? "")), { exact: false }).last(),
   ).toBeVisible();
-  await expect(page.getByText(summary.guidance, { exact: false }).first()).toBeVisible();
+  await expect(page.getByText(summary.guidance, { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Order progress" }).getByRole("status"),
+  ).toContainText(summary.guidance);
   const body = await page.locator("main").innerText();
   expect(/Ticket history|Received at checkout|recorded by (Luis|Elena)/i.test(body)).toBe(false);
   expect(JSON.stringify(summary).includes(token)).toBe(false);

@@ -279,3 +279,14 @@ output {
     sans-serif;
   margin-block: 0 0.4rem;
 }
+
+.spoken-progress {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cancellation-reason {
+  white-space: pre-wrap;
+}
