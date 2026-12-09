@@ -178,3 +178,44 @@ test("a second lost response keeps both actions, then simultaneous same-attempt 
   expect(seen.posts + primary.posts).toBe(2);
   expect(Object.values(shift.snapshot()).map((rows) => rows.length)).toEqual([1, 2, 1, 1]);
 });
+
+test("a recorded rejection with a failed local save only offers Check order", async ({
+  page,
+  origin,
+  shift,
+}) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (value.rejection && sessionStorage.getItem("mesa-fail-rejection-save"))
+        throw new DOMException("Controlled failure", "QuotaExceededError");
+      return put.call(this, value, key);
+    };
+  });
+  await chooseLunch(page, origin);
+  shift.setAvailable("chicken-casado", false);
+  const seen = await watchCheckout(page);
+  await page.route(
+    "**/api/checkout",
+    async (route) => {
+      await route.fetch();
+      await route.abort("connectionreset");
+    },
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: "Place order" }).click();
+  await expect(page.getByRole("heading", { name: "Pending order" })).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem("mesa-fail-rejection-save", "1"));
+  const recovery = page.getByRole("region", { name: "Order recovery" });
+  const check = recovery.getByRole("button", { name: "Check order" });
+  await check.click();
+  await expect(page.getByRole("heading", { name: "Order decision recorded" })).toBeVisible();
+  await expect(recovery.getByRole("button")).toHaveCount(1);
+  await expect(check).toHaveAccessibleDescription(/saves the recorded decision/);
+  await page.evaluate(() => sessionStorage.removeItem("mesa-fail-rejection-save"));
+  await check.click();
+  await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
+  await expect(page.getByLabel("Quantity for Chicken casado")).toBeEditable();
+  expect(seen.posts).toBe(1);
+  expect(shift.snapshot().orders).toHaveLength(0);
+});

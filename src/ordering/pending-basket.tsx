@@ -101,24 +101,28 @@ export function PendingBasket({ pending }: { pending: Pending }) {
               Check order
             </Button>
             <p id="check-order-help" className="status-meta">
-              Looks up the restaurant’s recorded decision. This is a read-only check.
+              {rejection
+                ? "Looks up and saves the recorded decision so you can edit your cart again."
+                : "Looks up the restaurant’s recorded decision. This is a read-only check."}
             </p>
           </div>
-          <div className="recovery-option">
-            <Button
-              aria-describedby="retry-order-help"
-              className="secondary"
-              disabled={busy}
-              focusableWhenDisabled
-              pendingAnnouncement=""
-              onClick={() => run(true)}
-            >
-              Retry safely
-            </Button>
-            <p id="retry-order-help" className="status-meta">
-              Sends the same saved attempt. The restaurant can accept it only once.
-            </p>
-          </div>
+          {!rejection && (
+            <div className="recovery-option">
+              <Button
+                aria-describedby="retry-order-help"
+                className="secondary"
+                disabled={busy}
+                focusableWhenDisabled
+                pendingAnnouncement=""
+                onClick={() => run(true)}
+              >
+                Retry safely
+              </Button>
+              <p id="retry-order-help" className="status-meta">
+                Sends the same saved attempt. The restaurant can accept it only once.
+              </p>
+            </div>
+          )}
         </section>
         <MealLines
           title="Reviewed meal"
