@@ -20,7 +20,7 @@ export function ServiceNotice({ menu, weekly = false }: { menu: Menu | null; wee
       )}
       {weekly &&
         (same ? (
-          <p>Daily · {everyDay}</p>
+          <p>Daily (Costa Rica) · {everyDay}</p>
         ) : (
           <details>
             <summary>Weekly hours (Costa Rica)</summary>

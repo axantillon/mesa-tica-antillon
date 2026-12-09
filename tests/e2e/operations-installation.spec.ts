@@ -33,7 +33,7 @@ async function verifyMenu(page: Page, origin: string) {
   await expect(
     page.getByText("Demo contact — not monitored · demo-contact@example.invalid", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Daily · 10:00 AM–9:00 PM")).toBeVisible();
+  await expect(page.getByText("Daily (Costa Rica) · 10:00 AM–9:00 PM")).toBeVisible();
   await expect(page.locator(".menu-group h2")).toHaveText(["Meals", "Sides", "Drinks"]);
   const rows = [
     ["Chicken casado", "Rice, beans, chicken, salad and plantain.", "₡4,500", true],

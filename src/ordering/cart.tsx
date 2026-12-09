@@ -87,9 +87,19 @@ export function Cart({ initialMenu }: { initialMenu: Menu | null }) {
   return (
     <>
       <h1>Your cart</h1>
-      {state.rejection && <CorrectionSummary correction={state.rejection.correction} recorded />}
+      {state.rejection && (
+        <CorrectionSummary
+          correction={state.rejection.correction}
+          recorded
+          orderingClosed={menu?.service.open === false}
+        />
+      )}
       {!state.rejection && issues.length > 0 && (
-        <CorrectionSummary correction={{ closed: false, issues }} recorded={false} />
+        <CorrectionSummary
+          correction={{ closed: false, issues }}
+          recorded={false}
+          orderingClosed={menu?.service.open === false}
+        />
       )}
       {!menu?.service.open && <ServiceNotice menu={menu} />}
       <div className="order-layout">

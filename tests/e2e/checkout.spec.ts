@@ -137,10 +137,23 @@ test("a browser in another time zone cannot place a review crossing the local cl
   await chooseLunch(page, origin);
   shift.setClock(closedTime);
   await page.getByRole("button", { name: "Place order" }).click();
-  await expect(page.getByText(/Ordering had closed/)).toBeVisible();
+  const correction = page.getByRole("region", { name: "Order not placed" });
+  await expect(correction.getByText(/Ordering had closed/)).toBeVisible();
+  await expect(
+    correction.getByText(
+      "Your quantities are saved. You can review your order when ordering reopens.",
+    ),
+  ).toBeVisible();
   await expect(page.getByText(/Saturday, December 5, 2026 at 10:00 AM/)).toBeVisible();
   await expect(page.getByLabel("Quantity for Chicken casado")).toHaveValue("2");
+  const review = page.getByRole("button", { name: "Review order" });
+  await expect(review).toBeDisabled();
   expect(shift.snapshot().orders).toHaveLength(0);
+
+  shift.setClock("2026-12-05T16:00:00.000Z");
+  await page.reload();
+  await expect(correction.getByText(/Review the current total/)).toBeVisible();
+  await expect(review).toBeEnabled();
 });
 
 async function tabTo(page: Page, control: Locator) {

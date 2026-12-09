@@ -35,7 +35,7 @@ test("supplied menu and exact cart arithmetic with accessible errors", async ({
       await expect(add).toHaveCount(0);
     }
   }
-  await expect(page.getByText("Daily · 10:00 AM–9:00 PM")).toBeVisible();
+  await expect(page.getByText("Daily (Costa Rica) · 10:00 AM–9:00 PM")).toBeVisible();
   await expect(page.getByText(/Pickup only. Pay at collection/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations.map((item) => item.id)).toEqual([]);
 
