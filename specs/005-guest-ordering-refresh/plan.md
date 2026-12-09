@@ -1,0 +1,7 @@
+# Guest ordering interface refresh
+
+Use the [submitted implementation](https://github.com/axantillon/mesa-tica-antillon/commit/bf21fc472ad51f1624c4cc5cd0645ce2f70e54ba) and the existing [ordering specification](../001-guest-pickup-ordering/spec.md), [ordering plan](../001-guest-pickup-ordering/plan.md), and [experience requirements](../../context/experience.md) as the baseline. This pass establishes the visual direction and owns menu browsing, the editable cart, and order review. The order-status pass owns recovery and confirmation screens.
+
+Build on the existing Next.js and React frontend, UI SDK wrappers, and shared CSS. Use the same saved ordering state for the cart, its header indicator, and any persistent cart action. Reflect accepted edits and distinguish a pending submission, whose basket is frozen, from a cart the guest can edit. Keep the established prices, opening rules, and acceptance behavior.
+
+The guest needs to find the next action and understand what the last one did. Compare the submitted and revised screens at phone and desktop widths. Use the [add-to-cart research](https://baymard.com/ecommerce-design-examples/added-to-cart-confirmation), [checkout research](https://baymard.com/blog/checkout-flow-ux-optimization), [status-message guidance](https://www.w3.org/WAI/WCAG21/Understanding/status-messages), and [focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum) for the behavior, while developing a visual language that belongs to Mesa Tica.
