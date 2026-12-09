@@ -153,7 +153,9 @@ export function StaffAccess() {
           {freshness === "failed" &&
             "Could not load current information. Check the connection and try again."}
           {freshness === "stale" &&
-            "Information may be out of date. Showing the last successful check."}
+            (snapshot?.kind === "detail" && snapshot.status === "Ready" && !recovery
+              ? "This ticket may be out of date. Hold the meal if handoff is still pending."
+              : "Information may be out of date. Showing the last successful check.")}
         </Live>
         {showReadWarning && (
           <Button type="button" className="secondary" onClick={() => void view.read(true)}>

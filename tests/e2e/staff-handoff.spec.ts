@@ -65,6 +65,11 @@ test("inspection, stale Ready and competing collection preserve the correct meal
     await page.route(path, failing);
     await expect(changeButton(page, outdated, "Collected")).toBeDisabled();
     await expect(page.getByLabel("Last known ticket status")).toHaveText("Ready");
+    const warning = page.locator(".staff-read-warning");
+    await expect(warning.getByRole("status")).toContainText(
+      /Hold the meal if handoff is still pending/,
+    );
+    await expect(warning.getByRole("button", { name: "Check again" })).toBeVisible();
     expect(
       (
         await directChange(coworker, origin, mismatch, elena, 2, "Cancelled", "Equipment failed.")

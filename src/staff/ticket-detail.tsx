@@ -122,12 +122,6 @@ export function TicketDetail({
                 <p className="staff-reason">{detail.cancellationReason}</p>
               </>
             )}
-            {stale && !recovery && (
-              <p>
-                Check the current ticket before changing it. Hold the meal if handoff is still
-                pending.
-              </p>
-            )}
             <div
               className={recovery ? "staff-recovery" : "visually-hidden"}
               data-resolved={recovery?.resolved}
