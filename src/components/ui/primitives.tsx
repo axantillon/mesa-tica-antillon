@@ -8,25 +8,31 @@ export function Button(props: ComponentProps<typeof SDKButton>) {
 }
 
 export function QuantityField({
-  label,
+  dishName,
   value,
   error,
   onChange,
 }: {
-  label: string;
+  dishName: string;
   value: string;
   error?: string;
   onChange: (raw: string) => void;
 }) {
   return (
     <Field invalid={Boolean(error)} className="quantity">
-      <FieldLabel>{label}</FieldLabel>
+      <FieldLabel>
+        Quantity<span className="visually-hidden"> for {dishName}</span>
+      </FieldLabel>
       <FieldControl
         inputMode="numeric"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
       />
-      {error && <FieldError className="error">{error}</FieldError>}
+      {error && (
+        <FieldError className="error" match>
+          {error}
+        </FieldError>
+      )}
     </Field>
   );
 }

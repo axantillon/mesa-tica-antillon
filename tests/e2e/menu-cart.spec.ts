@@ -27,19 +27,25 @@ test("supplied menu and exact cart arithmetic with accessible errors", async ({
     await expect(
       dish.getByText(`₡${Number(item.unit_crc).toLocaleString("en-US")}`, { exact: true }),
     ).toBeVisible();
-    await expect(
-      dish.getByText(item.available ? "Available" : "Unavailable", { exact: true }),
-    ).toBeVisible();
+    const add = dish.getByRole("button", { name: `Add ${item.name}` });
+    if (item.available) {
+      await expect(add).toBeEnabled();
+    } else {
+      await expect(dish.getByText("Unavailable", { exact: true })).toBeVisible();
+      await expect(add).toHaveCount(0);
+    }
   }
   await expect(page.getByText("Daily · 10:00 AM–9:00 PM")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add Fish casado" })).toBeDisabled();
   await expect(page.getByText(/Pickup only. Pay at collection/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations.map((item) => item.id)).toEqual([]);
 
   for (const dish of ["Chicken casado", "Cheese empanada", "Iced tea", "Iced tea"]) {
     await page.getByRole("button", { name: `Add ${dish}` }).click();
   }
-  await page.getByRole("link", { name: "Cart", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Ordering" })
+    .getByRole("link", { name: /^Cart [\d,]+ items?$/ })
+    .click();
   const total = page.locator(".total");
   await expect(total).toContainText("₡7,900");
   const tea = page.getByLabel("Quantity for Iced tea");
@@ -54,6 +60,7 @@ test("supplied menu and exact cart arithmetic with accessible errors", async ({
     await tea.fill(raw);
     await expect(tea).toBeFocused();
     await expect(page.getByText(/Last valid quantity: 2/)).toBeVisible();
+    await expect(tea).toHaveAccessibleDescription(/Last valid quantity: 2/);
     await expect(page.getByRole("button", { name: "Review order" })).toBeDisabled();
     await expect(total).toContainText("₡6,500");
   }
@@ -91,6 +98,12 @@ test("same-profile reopen, closed edits, next opening, empty schedule and empty 
   await expect(returning.getByText(/Ordering is unavailable right now/)).toBeVisible();
   await expect(returning.getByText(/Demo contact — not monitored/)).toBeVisible();
   await expect(returning.getByText(/Next opening/)).toHaveCount(0);
+  shift.run(
+    "INSERT INTO dishes VALUES ('test-side', 'sides', 1, 'Test side', 'Fixture side', 100, 1)",
+  );
+  await returning.reload();
+  await returning.getByRole("button", { name: "Add Test side" }).click();
+  await expect(returning.getByRole("link", { name: "Cart 3 items" })).toBeVisible();
 });
 
 test("narrow reflow, visible keyboard targets and reduced-motion colors", async ({
@@ -110,4 +123,85 @@ test("narrow reflow, visible keyboard targets and reduced-motion colors", async 
     () => getComputedStyle(document.activeElement as Element).outlineStyle,
   );
   expect(focused).toBe("solid");
+});
+
+test("saved quantity follows the cart dock, another tab, reload and removal", async ({
+  page,
+  context,
+  origin,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin);
+  const header = page.getByRole("navigation", { name: "Ordering" });
+  const headerCart = header.getByRole("link", { name: /^Cart / });
+  await expect(headerCart).toHaveAccessibleName("Cart 0 items");
+  await expect(headerCart).toHaveText("Cart 0 items");
+  for (const dish of ["Chicken casado", "Vegetarian casado", "Iced tea"]) {
+    const add = page.getByRole("button", { name: `Add ${dish}`, exact: true });
+    await add.scrollIntoViewIfNeeded();
+    await add.focus();
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press("Enter");
+    const row = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: dish }) });
+    await expect(row.getByRole("status")).toHaveText(`${dish} added to cart.`);
+    await expect(add).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  }
+  const dock = page.getByRole("link", { name: /^View cart / });
+  await expect(headerCart).toHaveAccessibleName("Cart 3 items");
+  await expect(headerCart).not.toBeInViewport();
+  await expect(dock).toBeInViewport({ ratio: 1 });
+
+  const other = await context.newPage();
+  await other.goto(`${origin}/cart`);
+  const tea = other.getByRole("textbox", { name: "Quantity for Iced tea" });
+  await tea.fill("3");
+  await expect(tea).toHaveValue("3");
+  await expect(headerCart).toHaveAccessibleName("Cart 5 items");
+  await expect(dock).toHaveAccessibleName("View cart 5 items");
+  const otherHeaderCart = other.getByRole("link", { name: /^Cart / });
+  await expect(otherHeaderCart).toHaveAccessibleName("Cart 5 items");
+  await tea.fill("0");
+  await expect(tea).toHaveAccessibleDescription(/Last valid quantity: 3/);
+  await expect(dock).toHaveAccessibleName("View cart 5 items");
+  await tea.fill("3");
+
+  await dock.click();
+  await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
+  await page.reload();
+  await expect(headerCart).toHaveAccessibleName("Cart 5 items");
+  await expect(page.getByRole("textbox", { name: "Quantity for Iced tea" })).toHaveValue("3");
+  for (const dish of ["Chicken casado", "Vegetarian casado", "Iced tea"])
+    await page.getByRole("button", { name: `Remove ${dish}` }).click();
+  await expect(headerCart).toHaveAccessibleName("Cart 0 items");
+  await expect(otherHeaderCart).toHaveAccessibleName("Cart 0 items");
+  await expect(page.getByText("Your cart is empty.")).toBeVisible();
+});
+
+test("the server-rendered menu stays readable while the cart loads or storage is denied", async ({
+  page,
+  origin,
+}) => {
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.goto(origin);
+  await expect(page.getByRole("heading", { name: "Chicken casado" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cart Loading…" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add Chicken casado" })).toBeDisabled();
+
+  await page.unrouteAll();
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", {
+      get() {
+        throw new DOMException("Test storage unavailable", "SecurityError");
+      },
+    });
+  });
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Cart Unavailable" })).toBeVisible();
+  await expect(page.getByText(/This browser could not open your saved cart/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cart 0 items" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Cart Unavailable" }).click();
+  await expect(page.getByText("Could not read your saved cart. Try reloading.")).toBeVisible();
 });

@@ -44,7 +44,11 @@ export function CorrectionSummary({
         </ul>
       )}
       <p>
-        Your quantities are saved. Edit or review the current basket before placing an order again.
+        {correction.issues.some(
+          (issue) => issue.reasons.includes("sold-out") || issue.reasons.includes("removed"),
+        )
+          ? "Remove unavailable dishes or choose replacements from the menu, then review your order."
+          : "Your quantities are saved. Review the current total before placing your order."}
       </p>
     </section>
   );

@@ -5,14 +5,16 @@ import { Button, Live } from "../components/ui/primitives.tsx";
 import type { Dish } from "../restaurant/menu.ts";
 import { editCart, setQuantity, validQuantity } from "./browser-state.ts";
 import { OfflineShell } from "./offline-shell.ts";
-import { useOrdering } from "./use-ordering.ts";
+import { useOrderingView } from "./use-ordering.ts";
 
 export function MenuControls() {
-  const { state, error } = useOrdering();
+  const { state, error } = useOrderingView();
   return (
     <>
       <OfflineShell />
-      {error && <p className="notice">This browser could not open your ordering data.</p>}
+      {error && (
+        <p className="notice">This browser could not open your saved cart. Reload to try again.</p>
+      )}
       {state?.pending && (
         <p className="notice">
           Your submitted basket is waiting for a result.{" "}
@@ -32,11 +34,12 @@ export function MenuControls() {
   );
 }
 
-export function AddDish({ dish, open }: { dish: Dish; open: boolean }) {
-  const { state } = useOrdering();
+export function AddDish({ dish }: { dish: Dish }) {
+  const { state, error } = useOrderingView();
   const [message, setMessage] = useState("");
   const name = dish.name;
   const add = async () => {
+    setMessage("");
     try {
       const updated = await editCart((rows) => {
         if (rows.some((row) => row.dishId === dish.id))
@@ -60,15 +63,17 @@ export function AddDish({ dish, open }: { dish: Dish; open: boolean }) {
     }
   };
   return (
-    <div>
+    <>
       <Button
-        disabled={!dish.available || !open || !state || Boolean(state.pending)}
+        disabled={error || !state || Boolean(state.pending)}
+        focusableWhenDisabled={Boolean(state) && !state?.pending}
+        pendingAnnouncement=""
         onClick={add}
         aria-label={`Add ${name}`}
       >
-        Add
+        <span aria-hidden="true">+</span> Add
       </Button>
       <Live>{message}</Live>
-    </div>
+    </>
   );
 }

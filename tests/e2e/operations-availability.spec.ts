@@ -52,7 +52,7 @@ test("a stale reviewed meal gets its original correction after restock, while ex
       await menu.goto(origin);
       await expect(chicken.getByText("₡4,500")).toBeVisible();
       await expect(chicken.getByText("Unavailable", { exact: true })).toBeVisible();
-      await expect(chicken.getByRole("button", { name: "Add Chicken casado" })).toBeDisabled();
+      await expect(chicken.getByRole("button", { name: "Add Chicken casado" })).toHaveCount(0);
       expect(await flags(menu.request, origin)).toEqual(soldOut);
     }
 
@@ -92,7 +92,7 @@ test("a stale reviewed meal gets its original correction after restock, while ex
     await service.stop();
     service = await startShift(shift, port, { launcher: true });
     await menu.goto(origin);
-    await expect(chicken.getByRole("button", { name: "Add Chicken casado" })).toBeDisabled();
+    await expect(chicken.getByRole("button", { name: "Add Chicken casado" })).toHaveCount(0);
     expect(await flags(menu.request, origin)).toEqual(soldOut);
     for (let attempt = 0; attempt < 2; attempt++) {
       changeAvailability(shift, "available");

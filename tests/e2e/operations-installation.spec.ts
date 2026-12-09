@@ -36,26 +36,32 @@ async function verifyMenu(page: Page, origin: string) {
   await expect(page.getByText("Daily · 10:00 AM–9:00 PM")).toBeVisible();
   await expect(page.locator(".menu-group h2")).toHaveText(["Meals", "Sides", "Drinks"]);
   const rows = [
-    ["Chicken casado", "Rice, beans, chicken, salad and plantain.", "₡4,500", "Available"],
-    ["Vegetarian casado", "Rice, beans, vegetables, salad and plantain.", "₡4,000", "Available"],
-    ["Fish casado", "Rice, beans, fish and salad.", "₡5,000", "Unavailable"],
-    ["Beef empanada", "Corn pastry filled with seasoned beef.", "₡1,500", "Available"],
-    ["Cheese empanada", "Corn pastry filled with cheese.", "₡1,400", "Available"],
-    ["Garden salad", "Lettuce, tomato and cucumber.", "₡2,500", "Available"],
-    ["Plantain side", "Sweet fried plantain.", "₡1,200", "Available"],
-    ["Horchata", "Rice drink, 350 mL.", "₡1,300", "Available"],
-    ["Iced tea", "Unsweetened tea, 350 mL.", "₡1,000", "Available"],
-  ];
+    ["Chicken casado", "Rice, beans, chicken, salad and plantain.", "₡4,500", true],
+    ["Vegetarian casado", "Rice, beans, vegetables, salad and plantain.", "₡4,000", true],
+    ["Fish casado", "Rice, beans, fish and salad.", "₡5,000", false],
+    ["Beef empanada", "Corn pastry filled with seasoned beef.", "₡1,500", true],
+    ["Cheese empanada", "Corn pastry filled with cheese.", "₡1,400", true],
+    ["Garden salad", "Lettuce, tomato and cucumber.", "₡2,500", true],
+    ["Plantain side", "Sweet fried plantain.", "₡1,200", true],
+    ["Horchata", "Rice drink, 350 mL.", "₡1,300", true],
+    ["Iced tea", "Unsweetened tea, 350 mL.", "₡1,000", true],
+  ] as const;
   await expect(page.locator(".catalog h3")).toHaveText(rows.map(([name]) => name));
-  for (const [name, description, price, flag] of rows) {
+  for (const [name, description, price, available] of rows) {
     const row = page
       .locator(".catalog li")
       .filter({ has: page.getByRole("heading", { name, exact: true }) });
-    for (const value of [description, price, flag]) {
+    for (const value of [description, price]) {
       await expect(row.getByText(value, { exact: true })).toBeVisible();
     }
+    const add = row.getByRole("button", { name: `Add ${name}`, exact: true });
+    if (available) {
+      await expect(add).toBeEnabled();
+    } else {
+      await expect(row.getByText("Unavailable", { exact: true })).toBeVisible();
+      await expect(add).toHaveCount(0);
+    }
   }
-  await expect(page.getByRole("button", { name: "Add Fish casado" })).toBeDisabled();
 }
 
 async function signOut(page: Page, origin: string) {

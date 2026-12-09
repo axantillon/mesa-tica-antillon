@@ -36,7 +36,10 @@ export async function chooseLunch(page: Page, origin: string, quantities = { chi
     await page.getByRole("button", { name: "Add Chicken casado" }).click();
   for (let i = 0; i < quantities.tea; i++)
     await page.getByRole("button", { name: "Add Iced tea" }).click();
-  await page.getByRole("link", { name: "Cart", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Ordering" })
+    .getByRole("link", { name: /^Cart [\d,]+ items?$/ })
+    .click();
   for (const [name, quantity] of [
     ["Chicken casado", quantities.chicken],
     ["Iced tea", quantities.tea],
