@@ -562,6 +562,132 @@ output {
 .review-meal .lines li:last-child {
   border-bottom: 0;
 }
+.status-heading {
+  color: var(--green);
+  margin-block-end: 0.15em;
+}
+.receipt-outcome {
+  color: var(--green);
+  font-weight: 700;
+  margin-block: 0 0.2rem;
+}
+.status-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.status-date {
+  margin-block: 0 1rem;
+}
+.status-layout,
+.status-stack {
+  gap: clamp(0.8rem, 2vw, 1.25rem);
+}
+.status-stack {
+  display: grid;
+}
+.status-card {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--section-radius);
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+}
+.status-card h2 {
+  color: var(--green);
+  font:
+    700 1.05rem/1.3 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  margin-block-end: 0.55rem;
+}
+.status-card > :last-child,
+.tracking-link-card > p {
+  margin-block-end: 0;
+}
+.progress-card[data-freshness="current"] {
+  background: var(--tint);
+  border-color: #c9d2c0;
+}
+.progress-card[data-freshness="last-known"],
+.progress-card[data-freshness="unavailable"],
+.progress-card[data-freshness="invalid"],
+.progress-card[data-freshness="checking"]:has(.progress-warning) {
+  background: #f3ebda;
+}
+.progress-card .status-word {
+  color: var(--green);
+  font:
+    700 clamp(1.7rem, 4vw, 2.5rem)/1.1 Georgia,
+    serif;
+  margin-block: 0 0.25rem;
+}
+.progress-next {
+  font-weight: 650;
+}
+.progress-warning {
+  border-inline-start: 4px solid #a27645;
+  padding-inline-start: 0.8rem;
+  margin-block-end: 1rem;
+}
+.progress-warning p {
+  margin-block: 0 0.3rem;
+}
+.progress-warning + .status-word {
+  color: var(--muted);
+  font:
+    700 1rem/1.35 system-ui,
+    sans-serif;
+}
+.progress-history {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.65rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.progress-card > .spoken-progress {
+  margin: 0;
+}
+.tracking-link-card .actions {
+  margin-block: 0.55rem;
+  gap: 0.5rem;
+}
+.tracking-link-card .feedback:not(:empty),
+.manual-copy {
+  margin-block: 0.65rem;
+}
+.manual-copy {
+  display: grid;
+  gap: 0.35rem;
+}
+.recovery-card {
+  background: #f3ebda;
+}
+.recovery-card .feedback {
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+.recovery-option {
+  display: grid;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+.recovery-option p {
+  margin: 0;
+}
+.status-meal .total {
+  border-block-start: 1px solid var(--line);
+  margin-block-end: 0;
+}
+.status-meal .total .amount {
+  color: var(--green);
+  font-size: 1.4rem;
+}
+.status-footer {
+  margin-block-start: 0.75rem;
+}
 .empty-cart-message {
   color: var(--muted);
   font-size: 1.12rem;
@@ -569,6 +695,12 @@ output {
 @media (min-width: 48rem) {
   .order-layout {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .status-layout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .recovery-option {
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
   }
 }
 @container (min-width: 17rem) {

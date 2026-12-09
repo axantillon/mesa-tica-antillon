@@ -13,13 +13,28 @@ export function TrackingPage() {
   const { snapshot, freshness, announcement } = view;
   return (
     <>
-      <h1>{snapshot ? `Order ${snapshot.pickupNumber}` : "Track your order"}</h1>
-      {snapshot && <p>Order submitted {restaurantTime(snapshot.submittedAt)}</p>}
-      <Progress snapshot={snapshot} freshness={freshness} announcement={announcement} />
+      <h1 className="status-heading">
+        {snapshot ? `Order ${snapshot.pickupNumber}` : "Track your order"}
+      </h1>
       {snapshot && (
-        <MealLines lines={snapshot.lines} total={snapshot.totalCRC} totalLabel="Order total" />
+        <p className="status-meta status-date">
+          Order submitted {restaurantTime(snapshot.submittedAt)}
+        </p>
       )}
-      <p>Anyone with this link can view this order. Keep it private.</p>
+      <div className="order-layout status-layout">
+        <Progress snapshot={snapshot} freshness={freshness} announcement={announcement} />
+        {snapshot && (
+          <MealLines
+            title="Your meal"
+            lines={snapshot.lines}
+            total={snapshot.totalCRC}
+            totalLabel="Order total"
+          />
+        )}
+      </div>
+      <p className="status-meta status-footer">
+        Anyone with this link can view this order. Keep it private.
+      </p>
     </>
   );
 }

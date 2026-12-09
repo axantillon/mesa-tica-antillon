@@ -52,9 +52,33 @@ for (const accepted of [true, false]) {
       }
       const snapshot = shift.snapshot();
       await page.goto(origin + "/cart");
-      await expect(page.getByRole("button", { name: "Check order" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Retry safely" })).toBeVisible();
-      await page.getByRole("button", { name: action }).click();
+      const recovery = page.getByRole("region", { name: "Order recovery" });
+      const check = recovery.getByRole("button", { name: "Check order" });
+      const retry = recovery.getByRole("button", { name: "Retry safely" });
+      await expect(check).toHaveAccessibleDescription(/read-only check/);
+      await expect(retry).toHaveAccessibleDescription(/same saved attempt/);
+      const chosen = action === "Check order" ? check : retry;
+      const gate = deferred();
+      await page.route(
+        action === "Check order" ? "**/api/checkout/outcome" : "**/api/checkout",
+        async (route) => {
+          await gate.until;
+          await route.continue();
+        },
+        { times: 1 },
+      );
+      try {
+        await chosen.focus();
+        await page.keyboard.press("Enter");
+        await expect(recovery.getByRole("status")).toContainText(
+          action === "Check order" ? /Checking for the restaurant/ : /Retrying your saved order/,
+        );
+        await expect(check).toBeDisabled();
+        await expect(retry).toBeDisabled();
+        await expect(chosen).toBeFocused();
+      } finally {
+        gate.release();
+      }
       if (accepted) {
         await expect(page.getByRole("heading", { name: /^Order \d+$/ })).toBeVisible();
         await expect(page.getByText(/^Ready$/)).toBeVisible();

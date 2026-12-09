@@ -48,16 +48,22 @@ test("saved receipt and full link survive reload, back, clipboard success and fo
   });
   await page.getByRole("button", { name: "Copy tracking link" }).click();
   const manual = page.getByRole("textbox", { name: "Private tracking link" });
+  await expect(manual).toHaveAccessibleDescription(/copy the selected link/i);
   await expect(manual).toBeFocused();
-  expect(
-    await manual.evaluate(
+  const fullySelected = () =>
+    manual.evaluate(
       (element) =>
         element instanceof HTMLInputElement &&
+        element.readOnly &&
         element.selectionStart === 0 &&
         element.selectionEnd === element.value.length,
-    ),
-  ).toBe(true);
+    );
+  expect(await fullySelected()).toBe(true);
   expect((await manual.inputValue()) === accepted.trackingUrl).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.getByText(/Last checked/)).toBeVisible();
+  await expect(manual).toBeFocused();
+  expect(await fullySelected()).toBe(true);
   await page.reload();
   await expect(page.getByText(/Last checked/)).toBeVisible();
   await page

@@ -1,4 +1,5 @@
 "use client";
+import { Field, FieldControl, FieldDescription, FieldLabel } from "@ui-sdk/react/field";
 import { useEffect, useRef, useState } from "react";
 
 import { Button, Live } from "../components/ui/primitives.tsx";
@@ -122,74 +123,92 @@ export function ReceiptView({
 
   return (
     <>
-      <h1 id="receipt-heading" tabIndex={-1} ref={heading}>
+      <p className="receipt-outcome" id="receipt-outcome">
+        Order confirmed
+      </p>
+      <h1
+        className="status-heading"
+        id="receipt-heading"
+        tabIndex={-1}
+        ref={heading}
+        aria-describedby="receipt-outcome"
+      >
         Order {proof.pickupNumber}
       </h1>
-      <p>Accepted {restaurantTime(proof.submittedAt)}</p>
-      <p>
-        Your accepted items and prices are fixed. This number identifies your meal at the counter.
-      </p>
-      <MealLines lines={proof.lines} total={proof.totalCRC} totalLabel="Order total" />
-      <Progress
-        snapshot={progress}
-        freshness={freshness}
-        announcement={announcement}
-        confirmation
-      />
-      {(unsaved || shellFailed) && (
-        <output className="notice">Save this private link before leaving.</output>
-      )}
-      <div className="actions">
-        <a className="action-link" href={accepted.trackingUrl} rel="noreferrer">
-          View progress
-        </a>
-        <Button
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(accepted.trackingUrl);
-              setCopy("copied");
-            } catch {
-              if (copy === "manual") {
-                input.current?.focus();
-                input.current?.select();
-              }
-              setCopy("manual");
-            }
-          }}
-        >
-          Copy tracking link
-        </Button>
-      </div>
-      <Live>
-        {copy === "copied"
-          ? "Link copied"
-          : copy === "manual"
-            ? "Copy the full link manually."
-            : ""}
-      </Live>
-      {copy === "manual" && (
-        <div>
-          <label className="manual-label" htmlFor="manual-tracking-link">
-            Private tracking link
-          </label>
-          <input
-            className="manual-link"
-            id="manual-tracking-link"
-            ref={input}
-            value={accepted.trackingUrl}
-            readOnly
-            onFocus={(event) => event.currentTarget.select()}
+      <p className="status-meta status-date">Accepted {restaurantTime(proof.submittedAt)}</p>
+      <div className="order-layout status-layout">
+        <div className="status-stack">
+          <Progress
+            snapshot={progress}
+            freshness={freshness}
+            announcement={announcement}
+            confirmation
           />
-          <p>Copy the selected link using your device’s copy command.</p>
+          <section
+            className="status-card tracking-link-card"
+            aria-labelledby="tracking-link-heading"
+          >
+            <h2 id="tracking-link-heading">Private tracking</h2>
+            {(unsaved || shellFailed) && (
+              <output className="notice">Save this private link before leaving.</output>
+            )}
+            <div className="actions">
+              <a className="button" href={accepted.trackingUrl} rel="noreferrer">
+                View progress
+              </a>
+              <Button
+                className="secondary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(accepted.trackingUrl);
+                    setCopy("copied");
+                  } catch {
+                    if (copy === "manual") {
+                      input.current?.focus();
+                      input.current?.select();
+                    }
+                    setCopy("manual");
+                  }
+                }}
+              >
+                Copy tracking link
+              </Button>
+            </div>
+            <Live>
+              {copy === "copied"
+                ? "Link copied"
+                : copy === "manual"
+                  ? "Copy the full link manually."
+                  : ""}
+            </Live>
+            {copy === "manual" && (
+              <Field className="manual-copy">
+                <FieldLabel className="manual-label">Private tracking link</FieldLabel>
+                <FieldControl
+                  className="manual-link"
+                  ref={input}
+                  value={accepted.trackingUrl}
+                  readOnly
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+                <FieldDescription className="status-meta">
+                  Copy the selected link using your device’s copy command.
+                </FieldDescription>
+              </Field>
+            )}
+            <p className="status-meta">
+              Save the link or bookmark the tracking page. Anyone with the link can view this order.
+            </p>
+          </section>
         </div>
-      )}
-      <p>
-        Bookmark or save the full link. Anyone with this link can view this order. Keep it private.
-      </p>
-      {progress && ["Received", "Preparing", "Ready"].includes(progress.status) && (
-        <p>Staff can update fulfillment or cancel an eligible order.</p>
-      )}
-      <a className="action-link" href="/">
+        <MealLines
+          title="Accepted meal"
+          lines={proof.lines}
+          total={proof.totalCRC}
+          totalLabel="Order total"
+        />
+      </div>
+      <a className="action-link status-footer" href="/">
         Back to the menu
       </a>
     </>
