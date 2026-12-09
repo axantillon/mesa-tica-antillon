@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button, Live } from "../components/ui/primitives.tsx";
 import type { Menu } from "../restaurant/menu.ts";
@@ -18,10 +18,21 @@ import { useOrderingView } from "./use-ordering.ts";
 
 export function Review({ menu }: { menu: Menu | null }) {
   const { state, error, initialRevision } = useOrderingView();
-  const [placing, setPlacing] = useState(false);
+  const [placing, setPlacing] = useState<Basket>();
   const [message, setMessage] = useState("");
   const [unsaved, setUnsaved] = useState<Receipt>();
   const [rejected, setRejected] = useState<Rejected>();
+
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setPlacing(undefined);
+        setMessage("");
+      }
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   if (unsaved)
     return (
@@ -33,7 +44,7 @@ export function Review({ menu }: { menu: Menu | null }) {
       </>
     );
   if (state?.pending && !placing && !rejected) return <PendingBasket pending={state.pending} />;
-  if (error)
+  if (error && !placing)
     return (
       <>
         <h1>Review your order</h1>
@@ -57,10 +68,13 @@ export function Review({ menu }: { menu: Menu | null }) {
   } catch {
     /* Invalid or empty rows stay editable in the cart. */
   }
-  const ready = Boolean(basket && menu?.service.open && !blocked && !changed);
+  const displayedBasket = placing ?? basket;
+  const ready = Boolean(!placing && basket && menu?.service.open && !blocked && !changed);
   const place = async () => {
     if (!ready || !basket || initialRevision === undefined) return;
-    setPlacing(true);
+    setPlacing(basket);
+    setMessage("Placing your order…");
+    let leaving = false;
     try {
       let saved: Awaited<ReturnType<typeof saveAttempt>>;
       try {
@@ -76,11 +90,20 @@ export function Review({ menu }: { menu: Menu | null }) {
         return;
       }
       if (saved.kind === "pending") return;
-      setMessage("Placing your order…");
       const result = await resolveAttempt(saved.pending, true);
-      if (result.kind === "accepted") openReceipt(result.id);
-      if (result.kind === "rejected") location.assign("/cart#correction");
-      if (result.kind === "superseded" && result.latest) openReceipt(result.latest);
+      const receiptId =
+        result.kind === "accepted"
+          ? result.id
+          : result.kind === "superseded"
+            ? result.latest
+            : undefined;
+      if (receiptId) {
+        openReceipt(receiptId);
+        leaving = true;
+      } else if (result.kind === "rejected") {
+        location.assign("/cart#correction");
+        leaving = true;
+      }
       if (result.kind === "unsaved") {
         if (result.result.outcome === "accepted")
           setUnsaved({ id: result.id, accepted: result.result, progress: result.result.summary });
@@ -92,7 +115,7 @@ export function Review({ menu }: { menu: Menu | null }) {
         }
       }
     } finally {
-      setPlacing(false);
+      if (!leaving) setPlacing(undefined);
     }
   };
 
@@ -100,33 +123,34 @@ export function Review({ menu }: { menu: Menu | null }) {
     <>
       <h1>Review your order</h1>
       {rejected ? (
-        <CorrectionSummary correction={rejected.correction} recorded focus />
+        <CorrectionSummary correction={rejected.correction} recorded focus basketLocked />
       ) : (
+        !placing &&
         issues.length > 0 && (
           <CorrectionSummary correction={{ issues, closed: false }} recorded={false} />
         )
       )}
       {!menu?.service.open && <ServiceNotice menu={menu} />}
-      {changed && (
+      {changed && !placing && !rejected && (
         <p className="notice">Your cart changed. Return to the cart for a fresh review.</p>
       )}
       <div className="order-layout">
         <section className="review-meal" aria-labelledby="review-meal-title">
           <h2 id="review-meal-title">Your pickup</h2>
-          {basket ? (
-            <MealLineList lines={basket.rows} />
+          {displayedBasket ? (
+            <MealLineList lines={displayedBasket.rows} />
           ) : (
             <p>Choose an available meal and correct any quantities before placing an order.</p>
           )}
         </section>
         <section className="order-summary" aria-label="Payment and placement">
-          {basket && (
+          {displayedBasket && (
             <div className="total">
               <strong>Due at pickup</strong>
-              <strong className="amount">{crc(basket.totalCRC)}</strong>
+              <strong className="amount">{crc(displayedBasket.totalCRC)}</strong>
             </div>
           )}
-          {basket && <p className="summary-note">Taxes included</p>}
+          {displayedBasket && <p className="summary-note">Taxes included</p>}
           <Live>{message}</Live>
           {rejected ? (
             <a className="action-link" href="/cart">
@@ -134,7 +158,12 @@ export function Review({ menu }: { menu: Menu | null }) {
             </a>
           ) : (
             <>
-              <Button disabled={!ready} pendingAnnouncement="" onClick={place}>
+              <Button
+                disabled={!ready}
+                focusableWhenDisabled={Boolean(placing)}
+                pendingAnnouncement=""
+                onClick={place}
+              >
                 Place order
               </Button>
               <a className="action-link" href="/cart">

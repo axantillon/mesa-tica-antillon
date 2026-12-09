@@ -8,11 +8,13 @@ export function CorrectionSummary({
   recorded,
   focus = false,
   orderingClosed = false,
+  basketLocked = false,
 }: {
   correction: Correction;
   recorded: boolean;
   focus?: boolean;
   orderingClosed?: boolean;
+  basketLocked?: boolean;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -38,7 +40,11 @@ export function CorrectionSummary({
         <ul>
           {correction.issues.map((issue) => (
             <li key={issue.dishId}>
-              <a href={`/cart#dish-${encodeURIComponent(issue.dishId)}`}>{issue.name}</a>
+              {basketLocked ? (
+                issue.name
+              ) : (
+                <a href={`/cart#dish-${encodeURIComponent(issue.dishId)}`}>{issue.name}</a>
+              )}
               {issue.reasons.includes("renamed") && ` · Now named ${issue.observedName}`}
               {issue.reasons.includes("repriced") &&
                 ` · ${crc(issue.reviewedUnitCRC)} → ${crc(issue.observedUnitCRC ?? 0)} each`}
@@ -48,14 +54,16 @@ export function CorrectionSummary({
           ))}
         </ul>
       )}
-      <p>
-        {hasUnavailableDish
-          ? "Remove unavailable dishes or choose replacements from the menu."
-          : "Your quantities are saved."}{" "}
-        {orderingClosed
-          ? "You can review your order when ordering reopens."
-          : "Review the current total before placing your order."}
-      </p>
+      {!basketLocked && (
+        <p>
+          {hasUnavailableDish
+            ? "Remove unavailable dishes or choose replacements from the menu."
+            : "Your quantities are saved."}{" "}
+          {orderingClosed
+            ? "You can review your order when ordering reopens."
+            : "Review the current total before placing your order."}
+        </p>
+      )}
     </section>
   );
 }
