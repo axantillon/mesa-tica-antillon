@@ -2,11 +2,11 @@ import type { Filter, QueueSnapshot } from "../../src/staff/types.ts";
 import { test, expect, reply } from "../support/browser-shift.ts";
 import {
   apiSignIn,
+  authenticate,
   directChange,
   dropOnce,
   holdOnce,
   rowFor,
-  signIn,
 } from "../support/staff-browser.ts";
 import { fixture, ticketState } from "../support/staff-route.ts";
 
@@ -80,7 +80,17 @@ test("seven filters preserve sorted ticket identity and focus while a coworker m
   const coworker = await browser.newContext();
   try {
     const elena = await apiSignIn(coworker, origin, shift, "elena");
-    await signIn(page, origin, shift, "luis");
+    await page.goto(origin + "/staff");
+    const login = page.getByRole("textbox", { name: "Staff login", exact: true });
+    const password = page.getByLabel("Password", { exact: true });
+    await login.fill("invalid");
+    await password.fill("invalid");
+    await password.press("Enter");
+    await expect(page.getByText("Check your staff login and password.")).toBeVisible();
+    await expect(login).toHaveAttribute("aria-invalid", "true");
+    await expect(password).toHaveValue("");
+    await authenticate(page, shift, "luis");
+    await expect(page.getByRole("heading", { name: "Kitchen queue" })).toBeFocused();
     const byFilter: Record<Filter, string[]> = {
       Active: [first, lower, upper, focusNext, prepare],
       All: [first, lower, upper, focusNext, prepare, collected, cancelled],

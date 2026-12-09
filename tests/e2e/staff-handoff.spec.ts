@@ -43,8 +43,14 @@ test("inspection, stale Ready and competing collection preserve the correct meal
   try {
     await page.goto(origin + "/staff?filter=Ready");
     const otherBefore = ticketState(shift, lookalike);
-    await rowFor(page, other, "Ready").click();
-    await expect(page.getByRole("heading", { name: `Order ${other}` })).toBeVisible();
+    await expect(rowFor(page, number, "Ready")).toHaveAccessibleDescription(
+      /2 × Chicken casado.*1 × Iced tea/,
+    );
+    await expect(rowFor(page, other, "Ready")).toHaveAccessibleDescription(
+      /1 × Chicken casado.*2 × Iced tea/,
+    );
+    await rowFor(page, other, "Ready").press("Enter");
+    await expect(page.getByRole("heading", { name: `Order ${other}` })).toBeFocused();
     await expect(page.getByText("1 × Chicken casado", { exact: true })).toBeVisible();
     await expect(page.getByText("2 × Iced tea", { exact: true })).toBeVisible();
     await page.getByRole("link", { name: "Back to Ready queue" }).click();
@@ -58,6 +64,12 @@ test("inspection, stale Ready and competing collection preserve the correct meal
       reply(route, { error: "Unavailable" }, 503);
     await page.route(path, failing);
     await expect(changeButton(page, outdated, "Collected")).toBeDisabled();
+    await expect(page.getByLabel("Last known ticket status")).toHaveText("Ready");
+    const warning = page.locator(".staff-read-warning");
+    await expect(warning.getByRole("status")).toContainText(
+      /Hold the meal if handoff is still pending/,
+    );
+    await expect(warning.getByRole("button", { name: "Check again" })).toBeVisible();
     expect(
       (
         await directChange(coworker, origin, mismatch, elena, 2, "Cancelled", "Equipment failed.")
@@ -93,13 +105,17 @@ test("inspection, stale Ready and competing collection preserve the correct meal
     );
     await page.getByRole("link", { name: "Back to Ready queue" }).click();
     await expect(rowFor(page, other, "Ready")).toBeFocused();
+    await expect(page.getByText("The ticket you opened left this filter.")).toBeVisible();
     expect(ticketState(shift, lookalike)).toEqual(otherBefore);
     expect(
       Math.abs(((await rowFor(page, other, "Ready").boundingBox())?.y ?? -1) - position),
     ).toBeLessThanOrEqual(2);
-    await page.getByLabel("Queue filter").selectOption("Collected");
+    const filter = page.getByLabel("Queue filter");
+    await filter.focus();
+    await filter.selectOption("Collected");
     await expect(rowFor(page, number, "Collected")).toHaveCount(1);
-    await page.getByLabel("Queue filter").selectOption("Active");
+    await expect(filter).toBeFocused();
+    await filter.selectOption("Active");
     await expect(rowFor(page, number, "Collected")).toHaveCount(0);
   } finally {
     await coworker.close();
