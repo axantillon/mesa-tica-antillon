@@ -13,11 +13,17 @@ export const detailPath = (id: string) => `${queuePath}/${id}`;
 export const detailUrl = (origin: string, id: string) =>
   `${origin}/staff/orders/${id}?filter=Ready`;
 
-export const statusLabel = (page: Page) => page.getByLabel("Current ticket status");
+export const statusLabel = (page: Page) => page.getByLabel(/^(Current|Last known) ticket status$/);
 export const rowFor = (page: Page, number: string, status: Status) =>
   page.getByRole("link", { name: `Order ${number}, ${status}`, exact: true });
 export const changeButton = (page: Page, number: string, status: Status) =>
-  page.getByRole("button", { name: `${actionLabel(status)} for order ${number}`, exact: true });
+  page.getByRole("button", {
+    name:
+      status === "Cancelled"
+        ? `Cancel order ${number}`
+        : `${actionLabel(status)} for order ${number}`,
+    exact: true,
+  });
 export const checkButton = (page: Page) =>
   page.getByRole("button", { name: "Check ticket and history", exact: true });
 

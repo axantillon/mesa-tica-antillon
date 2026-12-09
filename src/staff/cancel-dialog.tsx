@@ -1,5 +1,7 @@
 "use client";
 
+import { Field, FieldError, FieldLabel } from "@ui-sdk/react/field";
+import { Textarea } from "@ui-sdk/react/textarea";
 import { useEffect, useRef, useState } from "react";
 
 import { Button, Live } from "../components/ui/primitives.tsx";
@@ -41,65 +43,65 @@ export function CancelDialog({
   return (
     <dialog
       ref={dialog}
-      className="staff-dialog panel"
+      className="staff-dialog staff-card"
       aria-labelledby="cancel-title"
+      aria-describedby="cancel-impact"
       onCancel={(event) => {
         event.preventDefault();
         dismiss();
       }}
     >
       <h2 id="cancel-title">Cancel order {choice.pickupNumber}</h2>
-      <p>
-        The guest will see your reason. Describe the fulfillment problem and leave out personal
-        details.
+      <p id="cancel-impact">
+        If you confirm, the guest’s tracking page will show Cancelled and the reason you enter
+        below. Describe the fulfillment problem and leave out personal details.
       </p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
+          if (stale) return;
           if (!text.trim()) {
             setError("Enter a reason for the guest.");
             input.current?.focus();
-          } else if (!stale) confirm(text);
+          } else confirm(text);
         }}
       >
-        <label className="staff-field">
-          Reason for the guest
-          <textarea
+        <Field className="staff-field" name="reason" invalid={Boolean(error)}>
+          <FieldLabel>Reason for the guest</FieldLabel>
+          <Textarea
             ref={input}
             rows={4}
             value={text}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? "reason-error" : undefined}
-            onChange={(event) => {
-              onInput(event.currentTarget.value);
+            onValueChange={(value) => {
+              onInput(value);
               if (error) setError("");
             }}
           />
-        </label>
-        <div id="reason-error">
-          <Live>{error}</Live>
-        </div>
+          <FieldError className="error" match role="alert">
+            {error}
+          </FieldError>
+        </Field>
         {!durable && (
           <Live>
             This browser can keep your draft only while this staff view is open and authorized.
           </Live>
         )}
         {stale && (
-          <Live>
-            Ticket information is out of date. Wait for a current check before confirming.
-          </Live>
-        )}
-        <div className="staff-toolbar">
-          {stale && (
+          <div className="notice staff-notice staff-dialog-warning">
+            <Live>
+              Ticket information is out of date. Check the current ticket before confirming.
+            </Live>
             <Button type="button" className="secondary" onClick={check}>
               Check current ticket
             </Button>
-          )}
-          <Button type="submit" disabled={stale}>
-            Confirm cancellation for order {choice.pickupNumber}
-          </Button>
+          </div>
+        )}
+        <div className="staff-dialog-actions">
           <Button type="button" className="secondary" onClick={dismiss}>
             Keep order
+          </Button>
+          <Button type="submit" disabled={stale}>
+            Confirm cancellation for order {choice.pickupNumber}
           </Button>
         </div>
       </form>

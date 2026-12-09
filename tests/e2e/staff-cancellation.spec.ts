@@ -33,13 +33,18 @@ test("cancellation retains the original decision through a coworker's update and
     const initial = ticketState(shift, id);
 
     await cancel.click();
-    await expect(page.getByRole("dialog", { name: `Cancel order ${number}` })).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: `Cancel order ${number}` });
+    await expect(dialog).toHaveAccessibleDescription(
+      /tracking page will show Cancelled and the reason/,
+    );
     await expect(input(page)).toBeFocused();
     await confirm.click();
     await expect(page.getByText("Enter a reason for the guest.")).toBeVisible();
     await expect(input(page)).toHaveAttribute("aria-invalid", "true");
+    await expect(input(page)).toHaveAccessibleDescription("Enter a reason for the guest.");
     await input(page).fill(reason);
     await input(page).press("Escape");
+    await expect(dialog).toHaveCount(0);
     await expect(cancel).toBeFocused();
     expect(ticketState(shift, id)).toEqual(initial);
     await cancel.click();

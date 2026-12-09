@@ -1,4 +1,4 @@
-import { TrackingPage } from "../../tracking/tracking-page.tsx";
+import { TrackingPage } from "../../../tracking/tracking-page.tsx";
 
 export const metadata = { title: "Track your order · Mesa Tica" };
 

@@ -1,7 +1,7 @@
 import { isFilter } from "./types.ts";
 import type { Filter } from "./types.ts";
 
-export type Anchor = { row: string; nearby: string[]; top: number; y: number };
+export type Anchor = { row: string; nearby: string[]; top: number };
 export type Target = { filter: Filter; ticket?: string; anchor?: Anchor };
 
 export function browserTarget(): Target {

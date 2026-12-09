@@ -1,8 +1,8 @@
-import { MenuCartDock } from "../ordering/cart-access.tsx";
-import { AddDish, MenuControls } from "../ordering/menu-client.tsx";
-import { crc } from "../ordering/money.ts";
-import { ServiceNotice } from "../ordering/service-notice.tsx";
-import { menuOrUnavailable } from "../restaurant/menu.ts";
+import { MenuCartDock } from "../../ordering/cart-access.tsx";
+import { AddDish, MenuControls } from "../../ordering/menu-client.tsx";
+import { crc } from "../../ordering/money.ts";
+import { ServiceNotice } from "../../ordering/service-notice.tsx";
+import { menuOrUnavailable } from "../../restaurant/menu.ts";
 
 export const dynamic = "force-dynamic";
 

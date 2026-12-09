@@ -15,6 +15,7 @@ import {
   statusLabel,
 } from "../support/staff-browser.ts";
 import { ticketState } from "../support/staff-route.ts";
+import { progressRegion } from "../support/tracking-browser.ts";
 
 async function assertMeal(page: Page, accepted: Accepted) {
   await expect(
@@ -22,7 +23,9 @@ async function assertMeal(page: Page, accepted: Accepted) {
   ).toBeVisible();
   await expect(
     page
-      .getByRole("region", { name: `Order ${accepted.summary.pickupNumber}`, exact: true })
+      .getByRole("region", { name: "Ticket history", exact: true })
+      .getByRole("listitem")
+      .filter({ hasText: "Received at checkout" })
       .getByRole("time"),
   ).toHaveText(localTime(accepted.summary.submittedAt) + " (Costa Rica)");
   for (const line of accepted.summary.lines) {
@@ -119,12 +122,15 @@ test("Staff T026 and Ordering T033 · one real receipt, prepared and handed over
     await assertMeal(staff, first);
     const ready = await readDetail(staffContext, origin, received.id);
     expect(ready.history.map((event) => event.status)).toEqual(["Received", "Preparing", "Ready"]);
+    await page.goto(first.trackingUrl);
+    await expect(progressRegion(page).getByText("Ready", { exact: true })).toBeVisible();
 
     // The simulated counter handoff occurs after verifying the number and quantities.
     const meal = { number, lines: first.summary.lines };
     expect(meal.lines).toEqual(ready.lines);
     await changeButton(staff, meal.number, "Collected").click();
     await expect(statusLabel(staff)).toHaveText("Collected");
+    await expect(progressRegion(page).getByText("Collected", { exact: true })).toBeVisible();
     await staff.getByRole("link", { name: "Back to Ready queue" }).click();
     await expect(staff.getByLabel("Queue filter")).toHaveValue("Ready");
     await expect(rowFor(staff, otherNumber, "Ready")).toBeFocused();

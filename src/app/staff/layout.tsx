@@ -14,8 +14,16 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
-      <StaffAccess />
-      {children}
+      <header className="site-bar">
+        <div className="site-bar-inner staff-site-bar">
+          <span className="brand">Mesa Tica</span>
+          <span>Staff workspace</span>
+        </div>
+      </header>
+      <main className="staff-main">
+        <StaffAccess />
+        {children}
+      </main>
     </>
   );
 }
