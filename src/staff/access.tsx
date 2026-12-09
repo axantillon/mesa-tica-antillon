@@ -57,7 +57,11 @@ export function StaffAccess() {
         <h1 id="staff-sign-in" tabIndex={-1} ref={signInHeading}>
           Staff sign-in
         </h1>
-        <p>Sign in with your staff account to open the kitchen queue.</p>
+        <p>
+          {target.ticket
+            ? "Sign in with your staff account to open this ticket and check its history."
+            : "Sign in with your staff account to open the kitchen queue."}
+        </p>
         <div className={invalid ? "error" : undefined} id="staff-sign-in-message">
           <Live>{notice}</Live>
         </div>

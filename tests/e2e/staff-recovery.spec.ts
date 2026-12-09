@@ -116,6 +116,10 @@ test("lost committed collection is reconciled through same-tab reauthentication 
   shift.run("DELETE FROM staff_sessions");
   await checkButton(page).click();
   await expect(page.getByRole("heading", { name: "Staff sign-in" })).toBeVisible();
+  await expect(
+    page.getByText("Sign in with your staff account to open this ticket and check its history."),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Accepted meal" })).toHaveCount(0);
   await expect(page.getByText(/was handed over/)).toHaveCount(0);
   await authenticate(page, shift, "luis");
   await expect(
