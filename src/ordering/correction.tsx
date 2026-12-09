@@ -7,16 +7,21 @@ export function CorrectionSummary({
   correction,
   recorded,
   focus = false,
+  orderingClosed = false,
 }: {
   correction: Correction;
   recorded: boolean;
   focus?: boolean;
+  orderingClosed?: boolean;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (focus || location.hash === "#correction") heading.current?.focus();
   }, [focus]);
   if (!correction.closed && !correction.issues.length) return null;
+  const hasUnavailableDish = correction.issues.some(
+    (issue) => issue.reasons.includes("sold-out") || issue.reasons.includes("removed"),
+  );
   return (
     <section className="notice" aria-labelledby="correction">
       <h2 id="correction" ref={heading} tabIndex={-1}>
@@ -44,7 +49,12 @@ export function CorrectionSummary({
         </ul>
       )}
       <p>
-        Your quantities are saved. Edit or review the current basket before placing an order again.
+        {hasUnavailableDish
+          ? "Remove unavailable dishes or choose replacements from the menu."
+          : "Your quantities are saved."}{" "}
+        {orderingClosed
+          ? "You can review your order when ordering reopens."
+          : "Review the current total before placing your order."}
       </p>
     </section>
   );

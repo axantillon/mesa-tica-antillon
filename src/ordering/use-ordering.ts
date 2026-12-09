@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 import { onStateChange, readState } from "./browser-state.ts";
 import type { OrderingState } from "./browser-state.ts";
@@ -31,4 +31,12 @@ export function useOrdering() {
     };
   }, []);
   return { state, error, initialRevision };
+}
+
+export const OrderingContext = createContext<ReturnType<typeof useOrdering> | null>(null);
+
+export function useOrderingView() {
+  const ordering = useContext(OrderingContext);
+  if (!ordering) throw new Error("The ordering view needs an OrderingProvider.");
+  return ordering;
 }

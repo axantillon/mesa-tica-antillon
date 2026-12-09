@@ -9,10 +9,10 @@ import { currentSelection } from "./current-selection.ts";
 import { crc, rowSubtotal, sumCRC } from "./money.ts";
 import { PendingBasket } from "./pending-basket.tsx";
 import { ServiceNotice } from "./service-notice.tsx";
-import { useOrdering } from "./use-ordering.ts";
+import { useOrderingView } from "./use-ordering.ts";
 
 export function Cart({ initialMenu }: { initialMenu: Menu | null }) {
-  const { state, error } = useOrdering();
+  const { state, error } = useOrderingView();
   const [menu, setMenu] = useState(initialMenu);
   const [message, setMessage] = useState("");
   const removed = useRef<{ id: string; index: number }>(undefined);
@@ -21,6 +21,7 @@ export function Cart({ initialMenu }: { initialMenu: Menu | null }) {
     if (!target || !state || state.cart.some((row) => row.dishId === target.id)) return;
     removed.current = undefined;
     const next = state.cart[Math.min(target.index, state.cart.length - 1)];
+    if (document.activeElement !== document.body) return;
     document.getElementById(next ? `remove-${next.dishId}` : "empty-menu-link")?.focus();
   }, [state]);
   useEffect(() => {
@@ -60,7 +61,7 @@ export function Cart({ initialMenu }: { initialMenu: Menu | null }) {
     return (
       <>
         <h1>Your cart</h1>
-        <p>Your cart is empty.</p>
+        <p className="empty-cart-message">Your cart is empty.</p>
         <a className="action-link" href="/" id="empty-menu-link">
           Back to the menu
         </a>
@@ -86,56 +87,77 @@ export function Cart({ initialMenu }: { initialMenu: Menu | null }) {
   return (
     <>
       <h1>Your cart</h1>
-      {state.rejection && <CorrectionSummary correction={state.rejection.correction} recorded />}
-      {!state.rejection && issues.length > 0 && (
-        <CorrectionSummary correction={{ closed: false, issues }} recorded={false} />
+      {state.rejection && (
+        <CorrectionSummary
+          correction={state.rejection.correction}
+          recorded
+          orderingClosed={menu?.service.open === false}
+        />
       )}
-      <ServiceNotice menu={menu} />
-      <div className="panel">
-        <ul className="lines cart-lines">
-          {rows.map((row, index) => (
-            <li key={row.dishId} id={`dish-${row.dishId}`} tabIndex={-1}>
-              <div>
-                <h2>{row.name}</h2>
-                <p>{crc(row.unitCRC)} each</p>
-                {issues
-                  .find((issue) => issue.dishId === row.dishId)
-                  ?.reasons.some((reason) => reason === "removed" || reason === "sold-out") && (
-                  <p className="error">
-                    Unavailable · Remove this dish or replace it from the menu.
+      {!state.rejection && issues.length > 0 && (
+        <CorrectionSummary
+          correction={{ closed: false, issues }}
+          recorded={false}
+          orderingClosed={menu?.service.open === false}
+        />
+      )}
+      {!menu?.service.open && <ServiceNotice menu={menu} />}
+      <div className="order-layout">
+        <ul className="cart-lines lines" aria-label="Dishes in your cart">
+          {rows.map((row, index) => {
+            const issue = issues.find((item) => item.dishId === row.dishId);
+            const unavailable = issue?.reasons.some(
+              (reason) => reason === "removed" || reason === "sold-out",
+            );
+            const repriced =
+              issue?.reasons.includes("repriced") ||
+              state.rejection?.correction.issues.some(
+                (item) => item.dishId === row.dishId && item.reasons.includes("repriced"),
+              );
+            return (
+              <li key={row.dishId} id={`dish-${row.dishId}`} tabIndex={-1}>
+                <div className="cart-dish">
+                  <h2>{row.name}</h2>
+                  <p className="muted">{crc(row.unitCRC)} each</p>
+                  {unavailable ? (
+                    <p className="error">
+                      Unavailable. Remove this dish or choose another from the menu.
+                    </p>
+                  ) : (
+                    repriced && <p className="price-change">Price updated</p>
+                  )}
+                </div>
+                <QuantityField
+                  dishName={row.name}
+                  value={row.raw}
+                  error={
+                    validQuantity(row)
+                      ? undefined
+                      : `Enter a positive whole quantity for ${row.name}. Last valid quantity: ${row.quantity}.`
+                  }
+                  onChange={(raw) => {
+                    editCart((saved) =>
+                      saved.map((line) =>
+                        line.dishId === row.dishId
+                          ? setQuantity({ ...line, name: row.name, unitCRC: row.unitCRC }, raw)
+                          : line,
+                      ),
+                    )
+                      .then((updated) => {
+                        if (!updated)
+                          setMessage("The pending order must be resolved before editing.");
+                      })
+                      .catch(() => setMessage("Could not save the quantity. Try again."));
+                  }}
+                />
+                <div className="line-subtotal">
+                  <p>
+                    Subtotal{" "}
+                    <strong className="amount">
+                      {totals[index] === null ? "Amount too large" : crc(totals[index])}
+                    </strong>
                   </p>
-                )}
-              </div>
-              <QuantityField
-                label={`Quantity for ${row.name}`}
-                value={row.raw}
-                error={
-                  validQuantity(row)
-                    ? undefined
-                    : `Enter a positive whole quantity for ${row.name}. Last valid quantity: ${row.quantity}.`
-                }
-                onChange={(raw) => {
-                  editCart((saved) =>
-                    saved.map((line) =>
-                      line.dishId === row.dishId
-                        ? setQuantity({ ...line, name: row.name, unitCRC: row.unitCRC }, raw)
-                        : line,
-                    ),
-                  )
-                    .then((updated) => {
-                      if (!updated)
-                        setMessage("The pending order must be resolved before editing.");
-                    })
-                    .catch(() => setMessage("Could not save the quantity. Try again."));
-                }}
-              />
-              <div>
-                <p>
-                  Subtotal ·{" "}
-                  <strong className="amount">
-                    {totals[index] === null ? "Amount too large" : crc(totals[index])}
-                  </strong>
-                </p>
+                </div>
                 <Button
                   className="secondary"
                   aria-label={`Remove ${row.name}`}
@@ -159,33 +181,33 @@ export function Cart({ initialMenu }: { initialMenu: Menu | null }) {
                 >
                   Remove
                 </Button>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
-        <div className="total" aria-live="polite" aria-atomic="true">
-          <strong>Total including tax</strong>
-          <strong>{total === null ? "Amount too large" : crc(total)}</strong>
-        </div>
-        <p>Pickup only. Pay at collection.</p>
+        <section className="order-summary" aria-label="Cart total and review">
+          <div className="total" aria-live="polite" aria-atomic="true">
+            <strong>Total</strong>
+            <strong className="amount">{total === null ? "Amount too large" : crc(total)}</strong>
+          </div>
+          <p className="summary-terms">Taxes included · Pay at pickup</p>
+          {!ready && (
+            <p className="summary-note">
+              {!valid
+                ? "Correct the quantities before review."
+                : blocked
+                  ? "Remove unavailable dishes before review."
+                  : "Review is available during service."}
+            </p>
+          )}
+          <Button disabled={!ready} onClick={() => location.assign("/checkout")}>
+            Review order
+          </Button>
+          <a className="action-link" href="/">
+            Back to the menu
+          </a>
+        </section>
       </div>
-      <div className="actions">
-        <a className="action-link" href="/">
-          Back to the menu
-        </a>
-        <Button disabled={!ready} onClick={() => location.assign("/checkout")}>
-          Review order
-        </Button>
-      </div>
-      {!ready && (
-        <p>
-          {!valid
-            ? "Correct the quantities before review."
-            : blocked
-              ? "Resolve the unavailable dishes before review."
-              : "Review is available during service."}
-        </p>
-      )}
       <Live>{message}</Live>
     </>
   );

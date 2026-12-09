@@ -7,16 +7,17 @@ import { buildBasket, saveAttempt } from "./browser-state.ts";
 import type { Receipt } from "./browser-state.ts";
 import { CorrectionSummary } from "./correction.tsx";
 import { currentSelection } from "./current-selection.ts";
-import { MealLines } from "./meal-lines.tsx";
+import { MealLineList } from "./meal-lines.tsx";
+import { crc } from "./money.ts";
 import { PendingBasket } from "./pending-basket.tsx";
 import { openReceipt, ReceiptView } from "./receipt.tsx";
 import { ServiceNotice } from "./service-notice.tsx";
 import { resolveAttempt } from "./submit-attempt.ts";
 import type { Basket, Rejected } from "./types.ts";
-import { useOrdering } from "./use-ordering.ts";
+import { useOrderingView } from "./use-ordering.ts";
 
 export function Review({ menu }: { menu: Menu | null }) {
-  const { state, error, initialRevision } = useOrdering();
+  const { state, error, initialRevision } = useOrderingView();
   const [placing, setPlacing] = useState(false);
   const [message, setMessage] = useState("");
   const [unsaved, setUnsaved] = useState<Receipt>();
@@ -105,30 +106,43 @@ export function Review({ menu }: { menu: Menu | null }) {
           <CorrectionSummary correction={{ issues, closed: false }} recorded={false} />
         )
       )}
-      <ServiceNotice menu={menu} />
-      {basket ? (
-        <MealLines lines={basket.rows} total={basket.totalCRC} totalLabel="Due at pickup" />
-      ) : (
-        <p>Choose an available meal and correct any quantities before placing an order.</p>
-      )}
-      <p>Taxes included. Pickup only. Pay at collection.</p>
+      {!menu?.service.open && <ServiceNotice menu={menu} />}
       {changed && (
         <p className="notice">Your cart changed. Return to the cart for a fresh review.</p>
       )}
-      <Live>{message}</Live>
-      <div className="actions">
-        <a className="action-link" href="/cart">
-          Back to the cart
-        </a>
-        {rejected ? (
-          <a className="action-link" href="/cart">
-            Return to the pending order
-          </a>
-        ) : (
-          <Button disabled={!ready || placing} onClick={place}>
-            Place order
-          </Button>
-        )}
+      <div className="order-layout">
+        <section className="review-meal" aria-labelledby="review-meal-title">
+          <h2 id="review-meal-title">Your pickup</h2>
+          {basket ? (
+            <MealLineList lines={basket.rows} />
+          ) : (
+            <p>Choose an available meal and correct any quantities before placing an order.</p>
+          )}
+        </section>
+        <section className="order-summary" aria-label="Payment and placement">
+          {basket && (
+            <div className="total">
+              <strong>Due at pickup</strong>
+              <strong className="amount">{crc(basket.totalCRC)}</strong>
+            </div>
+          )}
+          {basket && <p className="summary-note">Taxes included</p>}
+          <Live>{message}</Live>
+          {rejected ? (
+            <a className="action-link" href="/cart">
+              Return to the pending order
+            </a>
+          ) : (
+            <>
+              <Button disabled={!ready} pendingAnnouncement="" onClick={place}>
+                Place order
+              </Button>
+              <a className="action-link" href="/cart">
+                Back to the cart
+              </a>
+            </>
+          )}
+        </section>
       </div>
     </>
   );

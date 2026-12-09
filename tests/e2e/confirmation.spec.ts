@@ -60,7 +60,10 @@ test("saved receipt and full link survive reload, back, clipboard success and fo
   expect((await manual.inputValue()) === accepted.trackingUrl).toBe(true);
   await page.reload();
   await expect(page.getByText(/Last checked/)).toBeVisible();
-  await page.getByRole("link", { name: "Cart", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Ordering" })
+    .getByRole("link", { name: /^Cart [\d,]+ items?$/ })
+    .click();
   await expect(page.getByText("Your cart is empty.")).toBeVisible();
   await page.goBack();
   await expect(link).toBeVisible();
@@ -125,7 +128,10 @@ test("failed pre-send save leaves review editable; failed receipt save leaves pr
   );
   await page.reload();
   await expect(page.getByText(/Last checked/)).toBeVisible();
-  await page.getByRole("link", { name: "Cart", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Ordering" })
+    .getByRole("link", { name: /^Cart [\d,]+ items?$/ })
+    .click();
   await expect(page.getByText("Your cart is empty.")).toBeVisible();
   await page.goBack();
   await expect(
@@ -159,7 +165,10 @@ test("late accepted response leaves a newer cart and saved receipt intact", asyn
   const receiptUrl = page.url();
   await page.goto(origin);
   await page.getByRole("button", { name: "Add Garden salad" }).click();
-  await page.getByRole("link", { name: "Cart", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Ordering" })
+    .getByRole("link", { name: /^Cart [\d,]+ items?$/ })
+    .click();
   await expect(page.getByLabel("Quantity for Garden salad")).toHaveValue("1");
   hold.release();
   await expect(older.getByText(/Your cart changed/)).toBeVisible();
