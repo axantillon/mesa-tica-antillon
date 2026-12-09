@@ -2,22 +2,25 @@ import { crc } from "./money.ts";
 import type { AcceptedLine } from "./types.ts";
 
 export function MealLines({
+  title,
   lines,
   total,
   totalLabel,
 }: {
+  title: string;
   lines: AcceptedLine[];
   total: number;
   totalLabel: string;
 }) {
   return (
-    <div className="panel">
+    <section className="review-meal status-meal" aria-labelledby="status-meal-heading">
+      <h2 id="status-meal-heading">{title}</h2>
       <MealLineList lines={lines} />
       <p className="total">
         <strong>{totalLabel}</strong>
         <strong className="amount">{crc(total)}</strong>
       </p>
-    </div>
+    </section>
   );
 }
 

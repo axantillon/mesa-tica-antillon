@@ -47,18 +47,20 @@ async function commitWithoutReply(page: Page, origin: string): Promise<Accepted>
 }
 
 async function verifyUnavailableAttempt(page: Page, origin: string) {
-  for (const [action, path] of [
-    ["Check order", "/api/checkout/outcome"],
-    ["Retry safely", "/api/checkout"],
+  for (const [action, path, operation] of [
+    ["Check order", "/api/checkout/outcome", "check"],
+    ["Retry safely", "/api/checkout", "retry"],
   ]) {
     const pending = page.waitForResponse(origin + path);
     const button = page.getByRole("button", { name: action, exact: true });
     await button.focus();
     await page.keyboard.press("Enter");
     expect((await pending).status()).toBe(503);
-    await expect(
-      page.getByRole("status").filter({ hasText: "Your saved basket is still pending." }),
-    ).toBeVisible();
+    const recovery = page.getByRole("region", { name: "Order recovery" });
+    await expect(recovery.getByRole("status")).toContainText(
+      `The ${operation} didn’t confirm a decision.`,
+    );
+    await expect(page.getByRole("heading", { name: "Pending order" })).toBeVisible();
     await expect(page.getByText("2 × ₡4,500")).toBeVisible();
     await expect(page.getByText("1 × ₡1,000")).toBeVisible();
     await expect(page.locator(".total")).toContainText("₡10,000");

@@ -23,9 +23,11 @@ export function staleWarning(snapshot: GuestSummary) {
     : "The status may be out of date.";
 }
 
+const waitForReady = "Wait for a fresh Ready update before heading to the counter.";
+
 export function progressAnnouncement(snapshot: GuestSummary, stale: boolean, recovered = false) {
   const status = stale
-    ? `${staleWarning(snapshot)} Last known status: ${snapshot.status}. At that check, the instructions were: `
+    ? `${staleWarning(snapshot)} ${snapshot.status === "Ready" ? `${waitForReady} ` : ""}Last known status: ${snapshot.status}. At that check, the instructions were: `
     : `${recovered ? "Order updates restored. " : ""}Current status: ${snapshot.status}. `;
   const cancellation = snapshot.demoContact
     ? ` Reason: ${snapshot.cancellationReason}. ${snapshot.demoContact.label}: ${snapshot.demoContact.address}.`
@@ -48,30 +50,52 @@ export function Progress({
 }) {
   const stale = freshness === "last-known" || (freshness === "checking" && snapshot !== null);
   return (
-    <section className="panel" aria-labelledby="progress-heading">
+    <section
+      className="status-card progress-card"
+      aria-labelledby="progress-heading"
+      data-freshness={freshness}
+    >
       <h2 id="progress-heading">Order progress</h2>
-      {freshness === "checking" && (
+      {freshness === "checking" && !snapshot && (
         <p>{confirmation ? "Checking for current progress…" : "Checking your order…"}</p>
       )}
       {freshness === "invalid" && (
-        <p className="notice">{confirmation ? invalidConfirmation : invalidLink}</p>
+        <p>{confirmation ? invalidConfirmation : `We can’t open this order. ${invalidLink}`}</p>
       )}
-      {freshness === "unavailable" && <p className="notice">{firstFailure}</p>}
-      {freshness === "last-known" && (
-        <div className="notice">
-          <p>Order updates are unavailable.</p>
-          {snapshot && <p>{staleWarning(snapshot)}</p>}
+      {freshness === "unavailable" && <p>{firstFailure}</p>}
+      {stale && (
+        <div className="progress-warning">
+          <p className="status-meta">
+            {freshness === "checking"
+              ? "Checking for current progress…"
+              : "Order updates are unavailable."}
+          </p>
+          {snapshot && (
+            <p>
+              <strong>{staleWarning(snapshot)}</strong>
+            </p>
+          )}
+          <p>
+            {snapshot?.status === "Ready"
+              ? waitForReady
+              : confirmation
+                ? "Open tracking for a fresh update."
+                : "We’ll check again."}
+          </p>
         </div>
       )}
-      {freshness === "checking" && snapshot && <p>{staleWarning(snapshot)}</p>}
       {snapshot && (
         <>
           <p className="status-word">
-            {stale ? "Last known status · " : ""}
+            {stale && <span>Last known status · </span>}
             {snapshot.status}
           </p>
-          {snapshot.checkedAt && <p>Last checked {restaurantTime(snapshot.checkedAt)}</p>}
-          <p>
+          {snapshot.checkedAt ? (
+            <p className="status-meta">Last checked {restaurantTime(snapshot.checkedAt)}</p>
+          ) : (
+            confirmation && <p className="status-meta">Status reported with confirmation.</p>
+          )}
+          <p className={stale ? "progress-history" : "progress-next"}>
             {stale ? (
               <>
                 Last-known instructions · <q>{snapshot.guidance}</q>

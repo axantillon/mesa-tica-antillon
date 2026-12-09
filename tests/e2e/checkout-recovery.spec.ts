@@ -52,9 +52,33 @@ for (const accepted of [true, false]) {
       }
       const snapshot = shift.snapshot();
       await page.goto(origin + "/cart");
-      await expect(page.getByRole("button", { name: "Check order" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Retry safely" })).toBeVisible();
-      await page.getByRole("button", { name: action }).click();
+      const recovery = page.getByRole("region", { name: "Order recovery" });
+      const check = recovery.getByRole("button", { name: "Check order" });
+      const retry = recovery.getByRole("button", { name: "Retry safely" });
+      await expect(check).toHaveAccessibleDescription(/read-only check/);
+      await expect(retry).toHaveAccessibleDescription(/same saved attempt/);
+      const chosen = action === "Check order" ? check : retry;
+      const gate = deferred();
+      await page.route(
+        action === "Check order" ? "**/api/checkout/outcome" : "**/api/checkout",
+        async (route) => {
+          await gate.until;
+          await route.continue();
+        },
+        { times: 1 },
+      );
+      try {
+        await chosen.focus();
+        await page.keyboard.press("Enter");
+        await expect(recovery.getByRole("status")).toContainText(
+          action === "Check order" ? /Checking for the restaurant/ : /Retrying your saved order/,
+        );
+        await expect(check).toBeDisabled();
+        await expect(retry).toBeDisabled();
+        await expect(chosen).toBeFocused();
+      } finally {
+        gate.release();
+      }
       if (accepted) {
         await expect(page.getByRole("heading", { name: /^Order \d+$/ })).toBeVisible();
         await expect(page.getByText(/^Ready$/)).toBeVisible();
@@ -153,4 +177,45 @@ test("a second lost response keeps both actions, then simultaneous same-attempt 
   await expect(other.getByText("Order total", { exact: true })).toBeVisible();
   expect(seen.posts + primary.posts).toBe(2);
   expect(Object.values(shift.snapshot()).map((rows) => rows.length)).toEqual([1, 2, 1, 1]);
+});
+
+test("a recorded rejection with a failed local save only offers Check order", async ({
+  page,
+  origin,
+  shift,
+}) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (value.rejection && sessionStorage.getItem("mesa-fail-rejection-save"))
+        throw new DOMException("Controlled failure", "QuotaExceededError");
+      return put.call(this, value, key);
+    };
+  });
+  await chooseLunch(page, origin);
+  shift.setAvailable("chicken-casado", false);
+  const seen = await watchCheckout(page);
+  await page.route(
+    "**/api/checkout",
+    async (route) => {
+      await route.fetch();
+      await route.abort("connectionreset");
+    },
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: "Place order" }).click();
+  await expect(page.getByRole("heading", { name: "Pending order" })).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem("mesa-fail-rejection-save", "1"));
+  const recovery = page.getByRole("region", { name: "Order recovery" });
+  const check = recovery.getByRole("button", { name: "Check order" });
+  await check.click();
+  await expect(page.getByRole("heading", { name: "Order decision recorded" })).toBeVisible();
+  await expect(recovery.getByRole("button")).toHaveCount(1);
+  await expect(check).toHaveAccessibleDescription(/saves the recorded decision/);
+  await page.evaluate(() => sessionStorage.removeItem("mesa-fail-rejection-save"));
+  await check.click();
+  await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
+  await expect(page.getByLabel("Quantity for Chicken casado")).toBeEditable();
+  expect(seen.posts).toBe(1);
+  expect(shift.snapshot().orders).toHaveLength(0);
 });

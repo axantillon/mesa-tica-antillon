@@ -12,6 +12,7 @@ import type { Rejected } from "./types.ts";
 
 export function PendingBasket({ pending }: { pending: Pending }) {
   const [message, setMessage] = useState("We don’t know yet whether your order was accepted.");
+  const [busy, setBusy] = useState(false);
   const [unsaved, setUnsaved] = useState<Receipt>();
   const [rejection, setRejection] = useState<Rejected>();
   const active = useRef(false);
@@ -19,6 +20,7 @@ export function PendingBasket({ pending }: { pending: Pending }) {
     async (send: boolean) => {
       if (active.current) return;
       active.current = true;
+      setBusy(true);
       setMessage(
         send ? "Retrying your saved order…" : "Checking for the restaurant’s recorded decision…",
       );
@@ -28,24 +30,32 @@ export function PendingBasket({ pending }: { pending: Pending }) {
         else if (result.kind === "rejected") location.assign("/cart#correction");
         else if (result.kind === "superseded" && result.latest) openReceipt(result.latest);
         else if (result.kind === "unsaved") {
-          if (result.result.outcome === "accepted")
+          if (result.result.outcome === "accepted") {
             setUnsaved({ id: result.id, accepted: result.result, progress: result.result.summary });
-          else {
+            setMessage("Your order is confirmed. This browser couldn’t save the confirmation.");
+          } else {
             setRejection(result.result);
             setMessage(
               "The restaurant rejected this attempt. Try Check order again to restore editing on this browser.",
             );
           }
+        } else if (unsaved) {
+          setMessage("Your order is confirmed. This browser still couldn’t save the confirmation.");
+        } else if (rejection) {
+          setMessage(
+            "The restaurant rejected this attempt. Editing is still locked on this browser.",
+          );
         } else {
           setMessage(
-            "We don’t know yet whether your order was accepted. Wait, check again or retry safely. Your saved basket is still pending.",
+            `${send ? "The retry didn’t confirm a decision." : "The check didn’t confirm a decision."} Wait, check again or retry safely.`,
           );
         }
       } finally {
         active.current = false;
+        setBusy(false);
       }
     },
-    [pending],
+    [pending, rejection, unsaved],
   );
 
   useEffect(() => {
@@ -60,38 +70,70 @@ export function PendingBasket({ pending }: { pending: Pending }) {
     return (
       <>
         <ReceiptView receipt={unsaved} unsaved />
-        <Button onClick={() => run(false)}>Check order and save confirmation</Button>
+        <Button
+          disabled={busy}
+          focusableWhenDisabled
+          pendingAnnouncement=""
+          onClick={() => run(false)}
+        >
+          Check order and save confirmation
+        </Button>
         <Live>{message}</Live>
       </>
     );
 
   return (
     <>
-      <h1>Pending order</h1>
+      <h1 className="status-heading">{rejection ? "Order decision recorded" : "Pending order"}</h1>
       {rejection && <CorrectionSummary correction={rejection.correction} recorded focus />}
-      <Live>{message}</Live>
-      <p>This reviewed basket is read-only until the restaurant’s decision is confirmed.</p>
-      <MealLines
-        lines={pending.basket.rows}
-        total={pending.basket.totalCRC}
-        totalLabel="Reviewed total"
-      />
-      <p>
-        <strong>Check order</strong> looks up the recorded decision.
-      </p>
-      <p>
-        <strong>Retry safely</strong> submits the same saved attempt. If it already has a decision,
-        you’ll get that decision again.
-      </p>
-      <div className="actions">
-        <Button onClick={() => run(false)}>Check order</Button>
-        <Button className="secondary" onClick={() => run(true)}>
-          Retry safely
-        </Button>
-        <a className="action-link" href="/">
-          Browse the menu
-        </a>
+      <p className="status-meta status-date">Your reviewed meal is saved and locked for editing.</p>
+      <div className="order-layout status-layout">
+        <section className="status-card recovery-card" aria-label="Order recovery">
+          <Live>{message}</Live>
+          <div className="recovery-option">
+            <Button
+              aria-describedby="check-order-help"
+              disabled={busy}
+              focusableWhenDisabled
+              pendingAnnouncement=""
+              onClick={() => run(false)}
+            >
+              Check order
+            </Button>
+            <p id="check-order-help" className="status-meta">
+              {rejection
+                ? "Looks up and saves the recorded decision so you can edit your cart again."
+                : "Looks up the restaurant’s recorded decision. This is a read-only check."}
+            </p>
+          </div>
+          {!rejection && (
+            <div className="recovery-option">
+              <Button
+                aria-describedby="retry-order-help"
+                className="secondary"
+                disabled={busy}
+                focusableWhenDisabled
+                pendingAnnouncement=""
+                onClick={() => run(true)}
+              >
+                Retry safely
+              </Button>
+              <p id="retry-order-help" className="status-meta">
+                Sends the same saved attempt. The restaurant can accept it only once.
+              </p>
+            </div>
+          )}
+        </section>
+        <MealLines
+          title="Reviewed meal"
+          lines={pending.basket.rows}
+          total={pending.basket.totalCRC}
+          totalLabel="Reviewed total"
+        />
       </div>
+      <a className="action-link status-footer" href="/">
+        Browse the menu
+      </a>
     </>
   );
 }
