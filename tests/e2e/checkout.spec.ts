@@ -208,7 +208,7 @@ test("keyboard ordering at 320 px keeps the final dish and cart dock visible", a
   await page.keyboard.press("Enter");
   const payment = page.getByRole("region", { name: "Payment and placement" });
   await expect(payment.getByText("₡10,500", { exact: true })).toBeVisible();
-  await expect(payment.getByText("Pay at pickup", { exact: true })).toBeVisible();
+  await expect(payment.getByText("Due at pickup", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect(shift.snapshot().orders).toHaveLength(0);
   const place = payment.getByRole("button", { name: "Place order", exact: true });

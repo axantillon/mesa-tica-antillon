@@ -11,6 +11,12 @@ The baseline used the application code from submitted commit `bf21fc4`. Its appl
 
 The local screenshot directory is `guest-ordering` in this chat’s visualizations folder. The main pairs use `before-{phone,desktop}-{menu,menu-end,cart,review}.png` and `after-{phone,desktop}-{menu,menu-end,cart,review}.png`. The price change uses `after-phone-price-change.png`. The 320 px captures use `after-320-{menu,menu-end,cart,review}.png`.
 
+## Follow-up visual review
+
+- At 390 × 844, the first Add button begins at about 481 px, roughly 169 px higher than in the initial refresh. Two dish controls now fit on the first screen. Pickup terms, opening status, hours, and category links are still visible. The fictional location and routine demo contact now sit below the menu. With no next opening, the contact still appears with the closing notice.
+- Review now shows one “Due at pickup” label beside the exact total, with “Taxes included” above Place order. The updated phone and desktop captures show ₡9,500 for the same three items. The 320 px review still fits without horizontal overflow.
+- Updated captures are in the local visualizations folder under `guest-ordering-polish`.
+
 ## Shared controls and semantics
 
 - The existing UI SDK Button wrapper still renders Add, Remove, Review order, and Place order. The shared CSS owns touch sizing, type, color, hover, disabled, and focus states. Async actions use the SDK’s pending behavior to prevent repeat activation and preserve focus. Add and Place order suppress the SDK’s generic delayed announcement so their nearby status output supplies the action-specific message.

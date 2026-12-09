@@ -34,7 +34,7 @@ export function ServiceNotice({ menu, weekly = false }: { menu: Menu | null; wee
           </details>
         ))}
       {service.nextOpening && <p>Next opening · {service.nextOpening} (Costa Rica)</p>}
-      {(weekly || (!service.open && !service.nextOpening)) && (
+      {!service.open && !service.nextOpening && (
         <p>
           {restaurant.demoLabel} · {restaurant.demoAddress}
         </p>

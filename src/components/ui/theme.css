@@ -143,10 +143,10 @@ nav a,
 .hero {
   display: grid;
   align-items: center;
-  gap: clamp(1.25rem, 3vw, 3rem);
+  gap: clamp(0.75rem, 2vw, 2rem);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-  padding: clamp(1.25rem, 3.5vw, 3rem);
-  margin-bottom: 1.5rem;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  margin-bottom: 0.6rem;
   background: var(--tint);
   color: var(--green);
   border-radius: var(--section-radius);
@@ -170,6 +170,12 @@ nav a,
 }
 .hero .hours {
   margin: 0;
+}
+.menu-details {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 1.5rem;
+  padding-block-start: 0.75rem;
+  font-size: 0.9375rem;
 }
 .hours ul {
   margin-block: 0.3rem;
@@ -212,8 +218,7 @@ nav a,
   gap: 0.25rem 0.5rem;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 0.6rem;
-  margin-bottom: 1.65rem;
+  margin-bottom: 1rem;
 }
 .menu-index a {
   padding-inline: 0.9rem;

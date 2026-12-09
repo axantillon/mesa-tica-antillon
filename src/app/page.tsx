@@ -19,12 +19,7 @@ export default function MenuPage() {
       <section className="hero" aria-label="Restaurant information">
         <div>
           <h1>Pickup ordering</h1>
-          {menu && (
-            <>
-              <p className="pickup-terms">{menu.restaurant.customerNote}</p>
-              <p className="muted">{menu.restaurant.pickupCounter} · Fictional demo location</p>
-            </>
-          )}
+          {menu && <p className="pickup-terms">{menu.restaurant.customerNote}</p>}
         </div>
         <ServiceNotice menu={menu} weekly />
       </section>
@@ -64,6 +59,16 @@ export default function MenuPage() {
           </ul>
         </section>
       ))}
+      {menu && (
+        <footer className="menu-details muted">
+          <p>{menu.restaurant.pickupCounter} · Fictional demo location</p>
+          {(menu.service.open || menu.service.nextOpening) && (
+            <p>
+              {menu.restaurant.demoLabel} · {menu.restaurant.demoAddress}
+            </p>
+          )}
+        </footer>
+      )}
       <MenuCartDock />
     </div>
   );

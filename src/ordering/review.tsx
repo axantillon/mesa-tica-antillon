@@ -126,8 +126,7 @@ export function Review({ menu }: { menu: Menu | null }) {
               <strong className="amount">{crc(basket.totalCRC)}</strong>
             </div>
           )}
-          <p className="summary-terms">Pay at pickup</p>
-          <p className="summary-note">Taxes included</p>
+          {basket && <p className="summary-note">Taxes included</p>}
           <Live>{message}</Live>
           {rejected ? (
             <a className="action-link" href="/cart">
