@@ -10,6 +10,8 @@ test("review writes nothing and accepted receipt matches every reviewed line by 
   shift,
 }) => {
   shift.setClock(openingTime);
+  // Keep the confirmation request observable while its document is held.
+  await page.route("**/ordering-assets/manifest.json", (route) => route.abort());
   await chooseLunch(page, origin);
   const reviewed = await page
     .getByRole("list", { name: "Meal" })
@@ -21,10 +23,31 @@ test("review writes nothing and accepted receipt matches every reviewed line by 
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByText(/delivery fee|service fee|contact information/i)).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations.map((item) => item.id)).toEqual([]);
-  const release = deferred();
-  const place = placeAndCapture(page, release.until);
-  await expect(page.getByText("Placing your order…", { exact: true })).toBeVisible();
-  release.release();
+  const checkout = deferred();
+  let confirmationUrl: string | undefined;
+  await page.route(
+    (url) => url.pathname === "/confirmation",
+    async (route) => {
+      confirmationUrl = route.request().url();
+      // A 204 leaves the review document visible after checkout settles.
+      await route.fulfill({ status: 204 });
+    },
+    { times: 1 },
+  );
+  const place = placeAndCapture(page, checkout.until);
+  try {
+    await expect(page.getByText("Placing your order…", { exact: true })).toBeVisible();
+    checkout.release();
+    await expect.poll(() => Boolean(confirmationUrl)).toBe(true);
+    await expect(page.getByRole("link", { name: "Cart 0 items" })).toBeAttached();
+    await expect(page.getByText(/Your cart changed/)).toHaveCount(0);
+    await expect(page.getByText("₡10,000", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Place order", exact: true })).toBeDisabled();
+  } finally {
+    checkout.release();
+  }
+  if (!confirmationUrl) throw new Error("Checkout did not open a confirmation.");
+  await page.goto(confirmationUrl + "#receipt-heading");
   const accepted = await place;
   expect(
     await page.getByRole("list", { name: "Meal" }).getByRole("listitem").allTextContents(),

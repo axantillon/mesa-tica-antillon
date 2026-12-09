@@ -85,7 +85,9 @@ export function PendingBasket({ pending }: { pending: Pending }) {
   return (
     <>
       <h1 className="status-heading">{rejection ? "Order decision recorded" : "Pending order"}</h1>
-      {rejection && <CorrectionSummary correction={rejection.correction} recorded focus />}
+      {rejection && (
+        <CorrectionSummary correction={rejection.correction} recorded focus basketLocked />
+      )}
       <p className="status-meta status-date">Your reviewed meal is saved and locked for editing.</p>
       <div className="order-layout status-layout">
         <section className="status-card recovery-card" aria-label="Order recovery">

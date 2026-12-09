@@ -212,6 +212,12 @@ test("a recorded rejection with a failed local save only offers Check order", as
   await expect(page.getByRole("heading", { name: "Order decision recorded" })).toBeVisible();
   await expect(recovery.getByRole("button")).toHaveCount(1);
   await expect(check).toHaveAccessibleDescription(/saves the recorded decision/);
+  const correction = page.getByRole("region", { name: "Order not placed" });
+  await expect(correction).toContainText("Sold out");
+  await expect(
+    correction.getByText(/review the current total|remove unavailable dishes/i),
+  ).toHaveCount(0);
+  await expect(correction.getByRole("link", { name: "Chicken casado" })).toHaveCount(0);
   await page.evaluate(() => sessionStorage.removeItem("mesa-fail-rejection-save"));
   await check.click();
   await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
